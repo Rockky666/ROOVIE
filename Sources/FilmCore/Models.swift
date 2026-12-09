@@ -15,6 +15,7 @@ public struct Movie: Codable, Identifiable, Equatable, Sendable {
     public var genres: [NamedValue]?
     public var countries: [NamedValue]?
     public var persons: [Person]?
+    public var seasonsInfo: [SeasonInfo]?
     public var isSeries: Bool?
     public var type: String?
     public var typeNumber: Int?
@@ -83,6 +84,7 @@ public struct LibraryEntry: Codable, Identifiable, Equatable, Sendable {
     public var id: Int { movie.id }
     public var movie: Movie
     public var status: WatchStatus
+    public var episodeProgress: EpisodeProgress?
     public var simpleRating: Int?
     public var ratingMode: RatingMode
     public var criteria: [Criterion]
@@ -128,6 +130,9 @@ public struct LibraryDocument: Codable, Equatable, Sendable {
             guard clean.allSatisfy({ !$0.isEmpty && $0.count <= 60 }), Set(clean.map { $0.lowercased() }).count == clean.count else {
                 throw LibraryError.invalidFile("Названия критериев должны быть уникальными, длиной от 1 до 60 символов.")
             }
+        }
+        guard entries.allSatisfy({ $0.episodeProgress?.isValid != false }) else {
+            throw LibraryError.invalidFile("Некорректный номер сезона или серии.")
         }
         guard entries.allSatisfy({ entry in
             (entry.simpleRating.map { (1...11).contains($0) } ?? true) &&

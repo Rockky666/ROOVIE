@@ -30,6 +30,24 @@ public actor MovieAPI {
     public func movie(id: Int, key: String, europe: Bool) async throws -> Movie {
         try await request("movie/\(id)", items: [], key: key, europe: europe)
     }
+    public func seasons(movieID: Int, key: String, europe: Bool) async throws -> [SeasonInfo] {
+        var items: [URLQueryItem] = [
+            .init(name: "movieId", value: String(movieID)), .init(name: "limit", value: "100"),
+            .init(name: "sortField", value: "number"), .init(name: "sortType", value: "1")
+        ]
+        var seen = Set<String>()
+        var result = [SeasonInfo]()
+        while true {
+            try Task.checkCancellation()
+            let page: SeasonPage = try await request("season", items: items, key: key, europe: europe)
+            result += page.docs.filter { $0.movieId == movieID }.map(\.summary)
+            guard page.hasNext else { break }
+            guard let cursor = page.next, !cursor.isEmpty, seen.insert(cursor).inserted else { throw APIError.malformed }
+            items.removeAll { $0.name == "next" }
+            items.append(.init(name: "next", value: cursor))
+        }
+        return Season.normalized(result).map { SeasonInfo(number: $0.id, episodesCount: $0.count) }
+    }
     public func cachedAwards(movieID: Int) -> MovieAwardsSnapshot? {
         if let snapshot = awardsMemory[movieID] { return snapshot }
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601

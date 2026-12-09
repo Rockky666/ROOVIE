@@ -1,101 +1,103 @@
 import SwiftUI
 import FilmCore
 
-struct WatchPlatformsView: View {
-    let platforms: [WatchPlatform]
-    let isLoading: Bool
-    let loadFailed: Bool
-    let retry: () -> Void
-    @State private var expanded = false
+private struct BrandLogo: View {
+    let name: String
     var body: some View {
-        Button { expanded.toggle() } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "play.tv").font(.system(size: 16)).foregroundStyle(Palette.accent)
-                Text("Где посмотреть").font(.system(size: 13, weight: .semibold))
-                Spacer()
-                if isLoading { DotSpinner(size: 16) }
-                if !platforms.isEmpty {
-                    Text("\(platforms.count)").font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Palette.muted).padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(Palette.elevated, in: Capsule())
-                } else if !isLoading {
-                    if loadFailed {
-                        Image(systemName: "exclamationmark.circle").foregroundStyle(Palette.accent)
-                    } else {
-                        Text("Нет данных").font(.system(size: 11)).foregroundStyle(Palette.muted)
-                    }
-                }
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Palette.muted).rotationEffect(.degrees(expanded ? 180 : 0))
-            }.foregroundStyle(Palette.text).padding(.horizontal, 14).frame(height: 44)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9))
-                .contentShape(Rectangle())
-        }.buttonStyle(PlatformLinkStyle())
-            .disabled(isLoading && platforms.isEmpty)
-            .accessibilityLabel("Где посмотреть. Платформ: \(platforms.count)")
-            .help("Показать онлайн-кинотеатры")
-            .animation(.easeInOut(duration: 0.14), value: expanded)
-            .popover(isPresented: $expanded, arrowEdge: .bottom) {
-                WatchPlatformsMenu(platforms: platforms, isLoading: isLoading, loadFailed: loadFailed, retry: retry)
-                    .preferredColorScheme(.dark)
-            }
+        if let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "BrandLogos"),
+           let image = NSImage(contentsOf: url) {
+            Image(nsImage: image).renderingMode(.original).resizable().scaledToFit().accessibilityHidden(true)
+        }
     }
 }
 
-struct WatchPlatformsMenu: View {
-    let platforms: [WatchPlatform]
+struct PublicScore: View {
+    let brand: String
+    let score: Double
+    var body: some View {
+        HStack(spacing: 7) {
+            BrandLogo(name: brand).frame(width: 26, height: 26)
+                .background(.black, in: RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+            Text(score.ratingText).font(.system(size: 14, weight: .semibold)).monospacedDigit()
+        }.accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(brand == "imdb" ? "IMDb" : "Кинопоиск") \(score.ratingText)")
+    }
+}
+
+struct WatchButton: View {
+    let action: () -> Void
+    @State private var hovered = false
+    var body: some View {
+        Button(action: action) {
+            Label("Смотреть", systemImage: "play.fill")
+                .font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                .padding(.horizontal, 26).frame(height: 48)
+                .background(LinearGradient(colors: [Color(red: 0.1, green: 0.48, blue: 0),
+                    Color(red: 0.26, green: 0.88, blue: 0.04)], startPoint: .leading, endPoint: .trailing), in: Capsule())
+                .brightness(hovered ? 0.06 : 0).contentShape(Capsule())
+        }.buttonStyle(.plain).onHover { hovered = $0 }
+    }
+}
+
+struct WatchPlatformsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let movie: Movie
     let isLoading: Bool
     let loadFailed: Bool
     let retry: () -> Void
+    private var platforms: [WatchPlatform] {
+        movie.watchPlatforms.filter { $0.destinationURL?.host?.lowercased() != "kinopub.my" }
+    }
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Онлайн-кинотеатры").font(.system(size: 12, weight: .semibold))
+                Text("Где смотреть").font(.system(size: 22, weight: .semibold))
                 Spacer()
                 if isLoading { DotSpinner(size: 16) }
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").frame(width: 28, height: 28).background(Palette.elevated, in: Circle())
+                }.buttonStyle(.plain).keyboardShortcut(.cancelAction).accessibilityLabel("Закрыть")
             }
-            if !platforms.isEmpty {
-                ScrollView {
-                    VStack(spacing: 4) {
-                        ForEach(platforms) { platform in
-                            if let url = platform.destinationURL {
-                                Link(destination: url) {
-                                    HStack(spacing: 10) {
-                                        PlatformLogo(platform: platform)
-                                        Text(platform.displayName).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                        Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .medium))
-                                            .foregroundStyle(Palette.muted)
-                                    }.foregroundStyle(Palette.text).padding(.horizontal, 10).frame(height: 40)
-                                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9))
-                                        .contentShape(Rectangle())
-                                }.buttonStyle(PlatformLinkStyle())
-                                    .help("Открыть фильм на \(platform.displayName)")
-                            }
+            Text(movie.title).font(.system(size: 14)).foregroundStyle(Palette.muted).lineLimit(2)
+            ScrollView {
+                VStack(spacing: 8) {
+                    Link(destination: movie.kinoPubSearchURL) {
+                        row("KinoPub", subtitle: "Поиск по названию") {
+                            BrandLogo(name: "kinopub").frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 7))
                         }
-                    }.padding(1)
-                }.scrollIndicators(.hidden)
-                    .frame(height: min(CGFloat(platforms.count) * 44 - 2, 306))
-                Text("По данным ПоискКино. Доступность зависит от региона и подписки.")
-                    .font(.system(size: 10)).foregroundStyle(Palette.muted).lineSpacing(3)
-                if loadFailed { failureRow("Не удалось обновить сохранённые сведения.") }
-            } else if isLoading {
-                Text("Загружаем платформы…").font(.system(size: 12)).foregroundStyle(Palette.muted)
-            } else if loadFailed {
-                failureRow("Не удалось загрузить список платформ.")
-            } else {
-                Text("ПоискКино пока не указал платформы для этого фильма.")
-                    .font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
+                    }.buttonStyle(PlatformLinkStyle())
+                    ForEach(platforms) { platform in
+                        if let url = platform.destinationURL {
+                            Link(destination: url) {
+                                row(platform.displayName) { PlatformLogo(platform: platform) }
+                            }.buttonStyle(PlatformLinkStyle())
+                        }
+                    }
+                }.padding(1)
+            }.frame(height: min(312, CGFloat(platforms.count + 1) * 64 - 6))
+            if loadFailed {
+                HStack {
+                    Text("Список площадок не обновился.").foregroundStyle(Palette.muted)
+                    Button("Повторить", action: retry).buttonStyle(.plain).foregroundStyle(Palette.accent)
+                }.font(.system(size: 12))
             }
-        }.padding(12).frame(width: 280).background(Palette.sidebar).foregroundStyle(Palette.text)
+            Text("Ссылки откроются в браузере. Доступность зависит от региона и подписки.")
+                .font(.system(size: 11)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        }.padding(24).frame(width: 412).background(Palette.background).foregroundStyle(Palette.text)
     }
-    private func failureRow(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(message).font(.system(size: 11)).foregroundStyle(Palette.muted)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Повторить", action: retry).buttonStyle(.plain).font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Palette.accent).disabled(isLoading)
-        }
+
+    private func row<Logo: View>(_ name: String, subtitle: String? = nil, @ViewBuilder logo: () -> Logo) -> some View {
+        HStack(spacing: 12) {
+            logo()
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                if let subtitle { Text(subtitle).font(.system(size: 11)).foregroundStyle(Palette.muted) }
+            }
+            Spacer()
+            Image(systemName: "arrow.up.right").foregroundStyle(Palette.muted)
+        }.padding(.horizontal, 14).frame(height: 56).foregroundStyle(Palette.text)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9)).contentShape(Rectangle())
     }
 }
 

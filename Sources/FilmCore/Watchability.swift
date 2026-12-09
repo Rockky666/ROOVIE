@@ -38,3 +38,17 @@ public struct WatchPlatform: Codable, Equatable, Identifiable, Sendable {
         return components.url
     }
 }
+
+extension Movie {
+    public var kinoPubSearchURL: URL {
+        var components = URLComponents(string: "https://kinopub.my/index.php")!
+        components.queryItems = [
+            .init(name: "do", value: "search"), .init(name: "subaction", value: "search"),
+            .init(name: "search_start", value: "0"), .init(name: "full_search", value: "0"),
+            .init(name: "story", value: title)
+        ]
+        // PHP form decoding treats a literal plus sign as a space.
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return components.url!
+    }
+}

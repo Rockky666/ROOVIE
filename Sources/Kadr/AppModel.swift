@@ -208,6 +208,9 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         } catch { if !hasQuery { searchError = Self.message(error) } }
         if !hasQuery { searching = false }
     }
+    func seasons(for id: Int) async throws -> [SeasonInfo] {
+        try await api.seasons(movieID: id, key: key, europe: europe)
+    }
     func details(for movie: Movie) async throws -> Movie {
         try await api.movie(id: movie.id, key: key, europe: europe)
     }

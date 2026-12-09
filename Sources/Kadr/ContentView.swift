@@ -299,7 +299,11 @@ struct MovieCard: View {
                         }
                     }
                     .overlay(alignment: .bottomLeading) {
-                        if let entry, entry.status == .watchlist || (!isCollection && entry.effectiveRating != nil) {
+                        if isCollection, let mark = entry?.episodeProgress {
+                            Text(mark.season == 0 ? "Спец. \(mark.episode)" : "С\(mark.season) · Э\(mark.episode)")
+                                .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                                .padding(.horizontal, 9).padding(.vertical, 6).background(.black.opacity(0.80), in: Capsule()).padding(9)
+                        } else if let entry, entry.status == .watchlist || (!isCollection && entry.effectiveRating != nil) {
                             let personalRating = isCollection ? nil : entry.effectiveRating
                             HStack(spacing: 5) {
                                 Image(systemName: entry.status.icon)

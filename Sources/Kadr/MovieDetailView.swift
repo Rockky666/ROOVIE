@@ -9,6 +9,8 @@ struct MovieDetailView: View {
     @State private var draft: LibraryEntry?
     @State private var status: WatchStatus?
     @State private var dirty = false
+    @State private var showPlatforms = false
+    @State private var loadingSeasons = false
     @State private var showAdvanced = false
     @State private var showDiscard = false
     @State private var showDelete = false
@@ -38,18 +40,16 @@ struct MovieDetailView: View {
                                     if let original = film.alternativeName, !original.isEmpty, original != film.title { Text(original).font(.system(size: 12)).foregroundStyle(Palette.muted) }
                                     Text(film.metadata).font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
                                     HStack(spacing: 8) {
-                                        if let kp = film.rating?.kp, kp > 0 { Pill(text: "КП \(kp.ratingText)", accent: true) }
-                                        if let imdb = film.rating?.imdb, imdb > 0 { Pill(text: "IMDb \(imdb.ratingText)") }
+                                        if let kp = film.rating?.kp, kp > 0 { PublicScore(brand: "kinopoisk", score: kp) }
+                                        if let imdb = film.rating?.imdb, imdb > 0 { PublicScore(brand: "imdb", score: imdb) }
                                         if let age = film.ageRating { Pill(text: "\(age)+") }
                                     }
                                     if let votes = film.votes?.kp, votes > 0 {
                                         Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на Кинопоиске")
                                             .font(.system(size: 10)).foregroundStyle(Palette.muted)
                                     }
+                                    WatchButton { showPlatforms = true }.padding(.top, 3)
                                 }.padding(.top, 6)
-                            }
-                            WatchPlatformsView(platforms: film.watchPlatforms, isLoading: loadingDetails, loadFailed: detailsError != nil) {
-                                Task { await refreshDetails() }
                             }
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("О фильме").font(.system(size: 16, weight: .semibold))
@@ -97,6 +97,11 @@ struct MovieDetailView: View {
                 async let awardsLoad: Void = refreshAwards()
                 _ = await (details, awardsLoad)
             }
+            .sheet(isPresented: $showPlatforms) {
+                WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil) {
+                    Task { await refreshDetails() }
+                }.preferredColorScheme(.dark)
+            }
             .sheet(isPresented: $showAdvanced) {
                 if let draft {
                     CriteriaEditor(criteria: draft.criteria, saveDefaults: model.saveDefaultCriteria) { values in
@@ -112,14 +117,14 @@ struct MovieDetailView: View {
             .confirmationDialog("Убрать фильм из коллекции?", isPresented: $showDelete, titleVisibility: .visible) {
                 Button("Убрать фильм", role: .destructive) { if model.remove(id: movie.id) { dismiss() } }
                 Button("Отмена", role: .cancel) {}
-            } message: { Text("Оценка, критерии и заметка будут удалены.") }
+            } message: { Text("Оценка, критерии, прогресс и заметка будут удалены.") }
     }
     private func personalPanel(_ entry: LibraryEntry) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 25) {
                 VStack(alignment: .leading, spacing: 13) {
                     Text("МОЯ ИСТОРИЯ").font(.system(size: 9, weight: .semibold)).tracking(1.8).foregroundStyle(Palette.accent)
-                    Text("Что для вас этот фильм?").font(.system(size: 19, weight: .medium))
+                    Text(film.supportsEpisodes ? "Статус просмотра" : "Что для вас этот фильм?").font(.system(size: 19, weight: .medium))
                     ForEach(WatchStatus.allCases, id: \.self) { value in
                         Button { status = value; dirty = true } label: {
                             HStack(spacing: 10) { Image(systemName: value.icon); Text(value.title).font(.system(size: 12, weight: .medium)); Spacer(); if status == value { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)) } }
@@ -130,6 +135,15 @@ struct MovieDetailView: View {
                     }
                 }
                 Rectangle().fill(Palette.line).frame(height: 1)
+                if film.supportsEpisodes || entry.episodeProgress != nil {
+                    EpisodeTracker(seasons: film.seasons, loading: loadingDetails || loadingSeasons,
+                        progress: Binding(get: { self.draft?.episodeProgress }, set: { mark in
+                            self.draft?.episodeProgress = mark
+                            if mark != nil && status == nil { status = .watchlist }
+                            dirty = true
+                        }))
+                    Rectangle().fill(Palette.line).frame(height: 1)
+                }
                 VStack(alignment: .leading, spacing: 15) {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Моя оценка").font(.system(size: 14, weight: .semibold))
@@ -205,8 +219,9 @@ struct MovieDetailView: View {
         loadingDetails = true
         detailsError = nil
         do {
-            let updated = try await model.details(for: movie)
+            var updated = try await model.details(for: movie)
             try Task.checkCancellation()
+            if updated.seasons.isEmpty { updated.seasonsInfo = film.seasonsInfo }
             fullMovie = updated
             if (awards?.items.isEmpty ?? true), let items = updated.awards, !items.isEmpty {
                 awards = MovieAwardsSnapshot(movieID: movie.id, items: items, fetchedAt: .distantPast, fromMovieCard: true)
@@ -215,6 +230,17 @@ struct MovieDetailView: View {
             if !Task.isCancelled { detailsError = AppModel.message(error) }
         }
         loadingDetails = false
+        guard !Task.isCancelled, film.supportsEpisodes,
+              film.seasons.isEmpty || film.seasons.contains(where: { $0.count == nil }) else { return }
+        loadingSeasons = true
+        defer { loadingSeasons = false }
+        if let seasons = try? await model.seasons(for: movie.id), !Task.isCancelled, !seasons.isEmpty {
+            var updated = film
+            updated.seasonsInfo = Season.normalized((film.seasonsInfo ?? []) + seasons).map {
+                SeasonInfo(number: $0.id, episodesCount: $0.count)
+            }
+            fullMovie = updated
+        }
     }
     private func refreshAwards(force: Bool = false) async {
         guard !loadingAwards else { return }

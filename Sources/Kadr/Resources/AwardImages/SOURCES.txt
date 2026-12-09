@@ -14,7 +14,7 @@ mtv_russia: https://st.kp.yandex.net/images/award-mtv_russia-small.jpg
 mtv: https://st.kp.yandex.net/images/award-mtv-small.jpg
 efa: https://st.kp.yandex.net/images/award-efa-small.jpg
 asian: https://st.kp.yandex.net/images/award-asian-small.jpg
-emmy: https://st.kp.yandex.net/images/award-emmy-small.jpg
+emmy: https://www.televisionacademy.com/build/assets/emmy_statuette_footer-iPcpb2IC.png
 goya: https://st.kp.yandex.net/images/award-goya-small.jpg
 saturn: https://st.kp.yandex.net/images/award-saturn-small.jpg
 orel: https://st.kp.yandex.net/images/award-orel-small.jpg
@@ -22,5 +22,5 @@ nika: https://st.kp.yandex.net/images/award-nika-small.jpg
 sag: https://st.kp.yandex.net/images/award-sag-small.jpg
 cesar: https://st.kp.yandex.net/images/award-cesar-small.jpg
 bafta: https://st.kp.yandex.net/images/award-bafta-small.jpg
-golden_globes: https://st.kp.yandex.net/images/award-golden_globes-small.jpg
+golden_globes: https://goldenglobes.com/wp-content/uploads/2026/09/84th-Trophy.zip
 oscar: https://st.kp.yandex.net/images/award-oscar-small.jpg
