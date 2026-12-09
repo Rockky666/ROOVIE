@@ -5,25 +5,26 @@ struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var searchFocused: Bool
     @State private var showsCollectionSearch = false
+    private let headerHeight: CGFloat = 128
     private var columns: [GridItem] { [GridItem(.adaptive(minimum: model.coverWidth, maximum: model.coverWidth * 1.4), spacing: 22, alignment: .top)] }
     var body: some View {
-        VStack(spacing: 0) {
-            header
+        ZStack(alignment: .top) {
             Group {
                 if model.section == .marathon {
-                    MarathonView().environmentObject(model)
+                    MarathonView(topInset: headerHeight).environmentObject(model)
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
                             if model.section == .search { searchHeader } else { libraryHeader }
                             if model.section == .search, let error = model.searchError { errorBanner(error).padding(.bottom, 24) }
                             movies
-                        }.padding(.horizontal, 30).padding(.top, 20).padding(.bottom, 40)
+                        }.padding(.horizontal, 30).padding(.top, headerHeight + 20).padding(.bottom, 40)
                     }.scrollIndicators(.hidden)
                 }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.background)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            header
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(TransparentWindowBackground()).foregroundStyle(Palette.text)
+            .background(Palette.background).foregroundStyle(Palette.text)
             .ignoresSafeArea(.container, edges: .top)
             .sheet(item: $model.selectedMovie) { MovieDetailView(movie: $0).environmentObject(model) }
             .sheet(item: $model.marathonDraft) { MarathonEditor(initial: $0).environmentObject(model) }

@@ -3,6 +3,7 @@ import FilmCore
 
 struct MarathonView: View {
     @EnvironmentObject var model: AppModel
+    var topInset: CGFloat = 0
     @State private var selectedID: String?
     @State private var showsCustom = false
     @State private var query = ""
@@ -16,7 +17,9 @@ struct MarathonView: View {
     }
     var body: some View {
         ScrollView {
-            if let selected { detail(selected) } else { catalog }
+            Group {
+                if let selected { detail(selected) } else { catalog }
+            }.padding(.top, topInset)
         }.scrollIndicators(.hidden)
             .confirmationDialog("Удалить свою подборку? Фильмы останутся в коллекции.", isPresented: $confirmsDelete, titleVisibility: .visible) {
                 Button("Удалить подборку", role: .destructive) {
