@@ -9,19 +9,21 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if model.section == .marathon {
-                MarathonView().environmentObject(model)
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if model.section == .search { searchHeader } else { libraryHeader }
-                        if model.section == .search, let error = model.searchError { errorBanner(error).padding(.bottom, 24) }
-                        movies
-                    }.padding(.horizontal, 30).padding(.top, 20).padding(.bottom, 40)
-                }.scrollIndicators(.hidden)
-            }
+            Group {
+                if model.section == .marathon {
+                    MarathonView().environmentObject(model)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if model.section == .search { searchHeader } else { libraryHeader }
+                            if model.section == .search, let error = model.searchError { errorBanner(error).padding(.bottom, 24) }
+                            movies
+                        }.padding(.horizontal, 30).padding(.top, 20).padding(.bottom, 40)
+                    }.scrollIndicators(.hidden)
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.background)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.background).foregroundStyle(Palette.text)
+            .background(TransparentWindowBackground()).foregroundStyle(Palette.text)
             .ignoresSafeArea(.container, edges: .top)
             .sheet(item: $model.selectedMovie) { MovieDetailView(movie: $0).environmentObject(model) }
             .sheet(item: $model.marathonDraft) { MarathonEditor(initial: $0).environmentObject(model) }
