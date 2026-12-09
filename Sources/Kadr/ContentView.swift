@@ -92,18 +92,20 @@ struct ContentView: View {
         let later = model.section == .watchlist
         let count = model.filteredSectionEntries.count
         let planned = MarathonPlan(movieIDs: model.filteredSectionEntries.map(\.id), library: model.entries)
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 5) {
-                Text(later ? "Смотреть позже" : "В коллекции").font(.system(size: 24, weight: .bold))
-                Text("\(count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.accent).padding(.top, 2)
+        return HStack(alignment: .bottom, spacing: 24) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 5) {
+                    Text(later ? "Смотреть позже" : "В коллекции").font(.system(size: 24, weight: .bold))
+                    Text("\(count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.accent).padding(.top, 2)
+                }
+                HStack(alignment: .top, spacing: 34) {
+                    stat("\(count)", later ? "В планах" : "Просмотрено")
+                    if later { stat(planned.durationText, "Время просмотра", width: 180, numberSize: 30) }
+                    else { stat(model.filteredAverage?.ratingText ?? "—", "Ср. оценка") }
+                }.padding(.top, 28)
             }
-            HStack(alignment: .top, spacing: 34) {
-                stat("\(count)", later ? "В планах" : "Просмотрено")
-                if later { stat(planned.durationText, "Время просмотра", width: 180, numberSize: 30) }
-                else { stat(model.filteredAverage?.ratingText ?? "—", "Ср. оценка") }
-                Spacer()
-            }.padding(.top, 28)
-            libraryTools.padding(.top, 30)
+            Spacer(minLength: 0)
+            libraryTools.fixedSize(horizontal: true, vertical: false)
         }.padding(.horizontal, 8).padding(.bottom, 24)
     }
     private func stat(_ value: String, _ title: String, width: CGFloat = 110, numberSize: CGFloat = 38) -> some View {
