@@ -66,7 +66,6 @@ struct ContentView: View {
                             Text("Найти фильм").font(.system(size: 13, weight: .medium))
                             Text("⌘ K").font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.muted)
                                 .padding(.horizontal, 6).padding(.vertical, 3)
-                                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 5))
                         }.padding(.horizontal, 14).frame(height: 42).contentShape(Capsule())
                     }.buttonStyle(TopBarControlStyle()).help("Найти фильм · ⌘K")
                     Button { model.showSettings = true } label: {
@@ -79,7 +78,7 @@ struct ContentView: View {
                 navigationItem(.collection)
                 navigationItem(.watchlist)
                 navigationItem(.marathon)
-            }.padding(4).offset(x: -40)
+            }.padding(4).roovieGlass(clear: true).offset(x: -40)
         }.frame(height: 48).padding(.horizontal, 34).padding(.top, 44).padding(.bottom, 36)
     }
     private func navigationItem(_ section: Section) -> some View {
@@ -241,8 +240,8 @@ private struct NavigationPill: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) { Image(systemName: icon).font(.system(size: 12)); Text(title).font(.system(size: 13, weight: .semibold)) }
-                .foregroundStyle(selected ? Palette.text : Palette.muted).padding(.horizontal, 14).frame(height: 36)
-                .background(selected ? Palette.elevated : hovered ? Color.white.opacity(0.05) : .clear, in: Capsule()).contentShape(Capsule())
+                .foregroundStyle(selected ? Palette.accent : Palette.muted).padding(.horizontal, 14).frame(height: 36)
+                .background(hovered ? Color.white.opacity(0.05) : .clear, in: Capsule()).contentShape(Capsule())
         }.buttonStyle(.plain).onHover { hovered = $0 }
             .accessibilityAddTraits(selected ? .isSelected : [])
             .animation(.easeInOut(duration: 0.14), value: hovered)
@@ -256,7 +255,8 @@ struct TopBarControlStyle: ButtonStyle {
         @State private var hovered = false
         var body: some View {
             configuration.label.foregroundStyle(Palette.text)
-                .background(hovered ? Color.white.opacity(0.05) : .clear, in: Capsule())
+                .roovieGlass(clear: true)
+                .overlay { Capsule().stroke(Color.white.opacity(hovered ? 0.25 : 0), lineWidth: 0.8) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .onHover { hovered = $0 }.animation(.easeInOut(duration: 0.14), value: hovered)
         }

@@ -2,21 +2,22 @@ import SwiftUI
 import FilmCore
 
 struct RoovieGlass: ViewModifier {
+    var clear = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(Palette.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8) }
         } else if #available(macOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: Capsule())
+            content.glassEffect((clear ? Glass.clear : Glass.regular).interactive(), in: Capsule())
                 .overlay {
                     Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.27), .white.opacity(0.035), .white.opacity(0.13)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
                         .allowsHitTesting(false)
                 }
         } else {
             content.background {
-                Capsule().fill(.ultraThinMaterial)
-                    .overlay { Capsule().fill(Palette.controlGradient.opacity(0.35)) }
+                Capsule().fill(.ultraThinMaterial).opacity(clear ? 0.5 : 1)
+                    .overlay { if !clear { Capsule().fill(Palette.controlGradient.opacity(0.35)) } }
                     .overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.06), .white.opacity(0.16)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8) }
             }
         }
@@ -24,7 +25,7 @@ struct RoovieGlass: ViewModifier {
 }
 
 extension View {
-    func roovieGlass() -> some View { modifier(RoovieGlass()) }
+    func roovieGlass(clear: Bool = false) -> some View { modifier(RoovieGlass(clear: clear)) }
 }
 
 struct MediaFilterControl: View {
