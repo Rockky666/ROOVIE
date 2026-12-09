@@ -13,7 +13,7 @@ struct WatchPlatformsView: View {
                 Image(systemName: "play.tv").font(.system(size: 16)).foregroundStyle(Palette.accent)
                 Text("Где посмотреть").font(.system(size: 13, weight: .semibold))
                 Spacer()
-                if isLoading { ProgressView().controlSize(.mini) }
+                if isLoading { DotSpinner(size: 16) }
                 if !platforms.isEmpty {
                     Text("\(platforms.count)").font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(Palette.muted).padding(.horizontal, 7).padding(.vertical, 3)
@@ -52,7 +52,7 @@ struct WatchPlatformsMenu: View {
             HStack {
                 Text("Онлайн-кинотеатры").font(.system(size: 12, weight: .semibold))
                 Spacer()
-                if isLoading { ProgressView().controlSize(.mini) }
+                if isLoading { DotSpinner(size: 16) }
             }
             if !platforms.isEmpty {
                 ScrollView {

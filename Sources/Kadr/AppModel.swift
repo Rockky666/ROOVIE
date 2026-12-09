@@ -51,6 +51,8 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published var selectedMovie: Movie?
     @Published var showSettings = false
     @Published var sort: LibrarySort = .newest
+    @Published var mediaFilter: MediaFilter { didSet { preferences.set(mediaFilter.rawValue, forKey: "collectionMediaFilter") } }
+    @Published private(set) var coverWidth: Double
     @Published var key: String
     @Published var europe: Bool
     @Published private(set) var customMarathons = MarathonDocument()
@@ -72,6 +74,8 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         self.repository = repository
         marathonRepository = MarathonRepository(fileURL: repository.fileURL.deletingLastPathComponent().appendingPathComponent("marathons.json"))
         self.preferences = preferences
+        mediaFilter = MediaFilter(rawValue: preferences.string(forKey: "collectionMediaFilter") ?? "") ?? .all
+        coverWidth = PosterSizing.clamped(preferences.object(forKey: "posterWidth") as? Double ?? PosterSizing.standard)
         key = apiKey ?? Keychain.read()
         europe = preferences.bool(forKey: "europeAPI")
         do { document = try repository.load() }
@@ -101,8 +105,17 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     var watched: [LibraryEntry] { entries.filter { $0.status == .watched } }
     var watchlist: [LibraryEntry] { entries.filter { $0.status == .watchlist } }
     var average: Double? { document.averageWatchedRating }
-    var visibleEntries: [LibraryEntry] {
+    var filteredSectionEntries: [LibraryEntry] {
         let source = section == .collection || section == .watched ? watched : section == .watchlist ? watchlist : entries
+        return source.filter { mediaFilter.includes($0.movie) }
+    }
+    var filteredAverage: Double? { LibraryDocument(entries: filteredSectionEntries).averageWatchedRating }
+    func setCoverWidth(_ width: Double) {
+        coverWidth = PosterSizing.clamped(width)
+        preferences.set(coverWidth, forKey: "posterWidth")
+    }
+    var visibleEntries: [LibraryEntry] {
+        let source = filteredSectionEntries
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let filtered = text.isEmpty ? source : source.filter {
             $0.movie.title.localizedCaseInsensitiveContains(text) || ($0.movie.alternativeName?.localizedCaseInsensitiveContains(text) ?? false)

@@ -21,7 +21,7 @@ struct MovieAwardsView: View {
             HStack {
                 Text("Награды и номинации").font(.system(size: 18, weight: .semibold))
                 Spacer()
-                if isLoading { ProgressView().controlSize(.mini) }
+                if isLoading { DotSpinner(size: 16) }
                 Button(action: retry) { Image(systemName: "arrow.clockwise").font(.system(size: 12)) }
                     .buttonStyle(.plain).foregroundStyle(Palette.muted).disabled(isLoading).help("Обновить награды")
             }

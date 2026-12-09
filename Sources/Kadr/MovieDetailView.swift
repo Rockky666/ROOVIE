@@ -33,7 +33,7 @@ struct MovieDetailView: View {
                             HStack(alignment: .top, spacing: 24) {
                                 PosterView(url: film.posterURL, title: film.title).frame(width: 174, height: 261).clipShape(RoundedRectangle(cornerRadius: 10))
                                 VStack(alignment: .leading, spacing: 13) {
-                                    if let year = film.year { Text("\(String(year))\(film.isSeries == true ? " · СЕРИАЛ" : " · ФИЛЬМ")").font(.system(size: 9, weight: .semibold)).tracking(1.5).foregroundStyle(Palette.accent) }
+                                    if let year = film.year { Text("\(String(year))\(" · " + (film.mediaKind == .movie ? "ФИЛЬМ" : film.mediaKind == .series ? "СЕРИАЛ" : film.mediaKind == .anime ? "АНИМЕ" : "МУЛЬТФИЛЬМ"))").font(.system(size: 9, weight: .semibold)).tracking(1.5).foregroundStyle(Palette.accent) }
                                     Text(film.title).font(.system(size: 30, weight: .medium)).fixedSize(horizontal: false, vertical: true)
                                     if let original = film.alternativeName, !original.isEmpty, original != film.title { Text(original).font(.system(size: 12)).foregroundStyle(Palette.muted) }
                                     Text(film.metadata).font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
@@ -62,7 +62,7 @@ struct MovieDetailView: View {
                                 retry: { Task { await refreshAwards(force: true) } },
                                 loadMore: { Task { await loadMoreAwards() } })
                             MovieInformationView(movie: film)
-                            if loadingDetails { HStack(spacing: 8) { ProgressView().controlSize(.mini); Text("Загружаем детали…").font(.system(size: 11)).foregroundStyle(Palette.muted) } }
+                            if loadingDetails { HStack(spacing: 8) { DotSpinner(size: 16); Text("Загружаем детали…").font(.system(size: 11)).foregroundStyle(Palette.muted) } }
                             if let detailsError { Text("Подробности недоступны: \(detailsError)").font(.system(size: 11)).foregroundStyle(Palette.muted) }
                             Link(destination: URL(string: "https://www.kinopoisk.ru/film/\(movie.id)/")!) { Label("Открыть на Кинопоиске", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
                         }.padding(28)
@@ -70,7 +70,7 @@ struct MovieDetailView: View {
                     Rectangle().fill(Palette.line).frame(width: 1)
                     personalPanel(draft).frame(width: 330).background(Palette.sidebar)
                 }
-            } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
+            } else { DotSpinner(size: 38).frame(maxWidth: .infinity, maxHeight: .infinity) }
             Rectangle().fill(Palette.line).frame(height: 1)
             HStack {
                 if model.entry(for: movie.id) != nil {

@@ -5,7 +5,7 @@ struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var searchFocused: Bool
     @State private var showsCollectionSearch = false
-    private let columns = [GridItem(.adaptive(minimum: 145, maximum: 200), spacing: 22, alignment: .top)]
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: model.coverWidth, maximum: model.coverWidth * 1.4), spacing: 22, alignment: .top)] }
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -79,8 +79,7 @@ struct ContentView: View {
                 navigationItem(.collection)
                 navigationItem(.watchlist)
                 navigationItem(.marathon)
-            }.padding(4).background(Palette.controlGradient, in: Capsule())
-                .overlay { Capsule().stroke(Color.white.opacity(0.27), lineWidth: 0.8) }.offset(x: -40)
+            }.padding(4).roovieGlass().offset(x: -40)
         }.frame(height: 48).padding(.horizontal, 34).padding(.top, 44).padding(.bottom, 36)
     }
     private func navigationItem(_ section: Section) -> some View {
@@ -91,22 +90,21 @@ struct ContentView: View {
     }
     private var libraryHeader: some View {
         let later = model.section == .watchlist
-        let count = later ? model.watchlist.count : model.watched.count
-        let planned = MarathonPlan(movieIDs: model.watchlist.map(\.id), library: model.entries)
+        let count = model.filteredSectionEntries.count
+        let planned = MarathonPlan(movieIDs: model.filteredSectionEntries.map(\.id), library: model.entries)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 5) {
                 Text(later ? "Смотреть позже" : "В коллекции").font(.system(size: 24, weight: .bold))
                 Text("\(count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.accent).padding(.top, 2)
             }
             HStack(alignment: .top, spacing: 34) {
-                stat("\(later ? model.watchlist.count : model.watched.count)", later ? "В планах" : "Просмотрено")
-                if later {
-                    stat(planned.durationText, "Время просмотра", width: 180, numberSize: 30)
-                } else { stat(model.average?.ratingText ?? "—", "Ср. оценка") }
+                stat("\(count)", later ? "В планах" : "Просмотрено")
+                if later { stat(planned.durationText, "Время просмотра", width: 180, numberSize: 30) }
+                else { stat(model.filteredAverage?.ratingText ?? "—", "Ср. оценка") }
                 Spacer()
             }.padding(.top, 28)
-        }.padding(.horizontal, 8).padding(.bottom, 56)
-            .overlay(alignment: .bottom) { libraryTools.padding(.bottom, 14) }
+            libraryTools.padding(.top, 30)
+        }.padding(.horizontal, 8).padding(.bottom, 24)
     }
     private func stat(_ value: String, _ title: String, width: CGFloat = 110, numberSize: CGFloat = 38) -> some View {
         VStack(spacing: 4) {
@@ -115,7 +113,29 @@ struct ContentView: View {
         }.frame(width: width)
     }
     private var libraryTools: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .trailing, spacing: 12) {
+            HStack(spacing: 16) {
+                MediaFilterControl(selection: $model.mediaFilter)
+                Spacer(minLength: 0)
+                CoverSizeControl().environmentObject(model)
+                HStack(spacing: 5) {
+                    Button {
+                        showsCollectionSearch.toggle()
+                        if !showsCollectionSearch { model.query = "" }
+                        searchFocused = showsCollectionSearch
+                    } label: { Image(systemName: "magnifyingglass").frame(width: 30, height: 32).contentShape(Rectangle()) }
+                        .buttonStyle(.plain).help("Поиск в своей коллекции")
+                    Menu {
+                        ForEach(LibrarySort.allCases, id: \.self) { sort in
+                            Button { model.sort = sort } label: {
+                                if model.sort == sort { Label(sort.rawValue, systemImage: "checkmark") }
+                                else { Text(sort.rawValue) }
+                            }
+                        }
+                    } label: { Image(systemName: "arrow.up.arrow.down").frame(width: 28, height: 32) }
+                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Сортировать коллекцию")
+                }.foregroundStyle(Palette.muted)
+            }
             if showsCollectionSearch {
                 HStack(spacing: 7) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
@@ -123,26 +143,10 @@ struct ContentView: View {
                     if !model.query.isEmpty {
                         Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Palette.muted)
                     }
-                }.font(.system(size: 12)).padding(.horizontal, 11).frame(width: 270, height: 30)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                }.font(.system(size: 12)).padding(.horizontal, 12).frame(width: 300, height: 34)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9))
             }
-            Spacer()
-            Button {
-                showsCollectionSearch.toggle()
-                if !showsCollectionSearch { model.query = "" }
-                searchFocused = showsCollectionSearch
-            } label: { Image(systemName: "magnifyingglass").frame(width: 28, height: 28).contentShape(Rectangle()) }
-                .buttonStyle(.plain).help("Поиск в своей коллекции")
-            Menu {
-                ForEach(LibrarySort.allCases, id: \.self) { sort in
-                    Button { model.sort = sort } label: {
-                        if model.sort == sort { Label(sort.rawValue, systemImage: "checkmark") }
-                        else { Text(sort.rawValue) }
-                    }
-                }
-            } label: { Image(systemName: "arrow.up.arrow.down").frame(width: 28, height: 28) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Сортировать коллекцию")
-        }.foregroundStyle(Palette.muted).padding(.horizontal, 3)
+        }
     }
     private var searchHeader: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -172,13 +176,16 @@ struct ContentView: View {
         let search = model.section == .search
         let values = search ? (model.hasQuery ? model.results : model.discoveries) : model.visibleEntries.map(\.movie)
         if search && model.searching && values.isEmpty {
-            VStack(spacing: 14) { ProgressView().controlSize(.small); Text("Ищем фильмы…").font(.system(size: 12)).foregroundStyle(Palette.muted) }
+            VStack(spacing: 14) { DotSpinner(size: 34); Text("Ищем фильмы…").font(.system(size: 12)).foregroundStyle(Palette.muted) }
                 .frame(maxWidth: .infinity).padding(.vertical, 80)
         } else if values.isEmpty && (!search || model.searchError == nil) {
             VStack(spacing: 0) {
                 EmptyState(icon: model.hasQuery ? "magnifyingglass" : model.section.icon,
-                    title: model.hasQuery ? "Совпадений нет" : model.section == .watchlist ? "Пока нет фильмов на потом" : "Добавьте первый фильм",
-                    description: model.hasQuery ? "Попробуйте другое название." : "Найдите фильм и сохраните его в свою коллекцию.")
+                    title: model.hasQuery ? "Совпадений нет" : model.mediaFilter != .all && !search ? "Здесь пока пусто" : model.section == .watchlist ? "Пока нет фильмов на потом" : "Добавьте первый фильм",
+                    description: model.hasQuery ? "Попробуйте другое название." : model.mediaFilter != .all && !search ? "Добавьте тайтл нужного типа или переключитесь на «Все»." : "Найдите фильм и сохраните его в свою коллекцию.")
+                if !search && model.mediaFilter != .all && !model.hasQuery {
+                    Button("Показать все типы") { model.mediaFilter = .all }.buttonStyle(AccentButton(secondary: true)).padding(.bottom, 12)
+                }
                 if !model.hasQuery { Button("Найти фильм", action: openSearch).buttonStyle(AccentButton()) }
             }
         } else {
@@ -198,7 +205,7 @@ struct ContentView: View {
             if search && model.hasQuery && model.page < model.pages {
                 HStack {
                     Spacer()
-                    Button { Task { await model.loadMore() } } label: { HStack { if model.loadingMore { ProgressView().controlSize(.mini) }; Text("Показать ещё") } }
+                    Button { Task { await model.loadMore() } } label: { HStack { if model.loadingMore { DotSpinner(size: 16) }; Text("Показать ещё") } }
                         .buttonStyle(AccentButton(secondary: true)).disabled(model.loadingMore)
                     Spacer()
                 }.padding(.top, 24)
@@ -246,8 +253,8 @@ struct TopBarControlStyle: ButtonStyle {
         @State private var hovered = false
         var body: some View {
             configuration.label.foregroundStyle(Palette.text)
-                .background(Palette.controlGradient, in: Capsule())
-                .overlay { Capsule().stroke(Color.white.opacity(hovered ? 0.5 : 0.27), lineWidth: 0.8) }
+                .roovieGlass()
+                .overlay { Capsule().stroke(Color.white.opacity(hovered ? 0.25 : 0), lineWidth: 0.8) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .onHover { hovered = $0 }.animation(.easeInOut(duration: 0.14), value: hovered)
         }
@@ -310,6 +317,7 @@ struct PosterView: View {
     let url: URL?
     let title: String
     @State private var poster: CachedPoster?
+    @State private var loading = false
     init(url: URL?, title: String) {
         self.url = url
         self.title = title
@@ -323,7 +331,8 @@ struct PosterView: View {
                     ZStack {
                         LinearGradient(colors: [Palette.elevated, Palette.sidebar], startPoint: .topLeading, endPoint: .bottomTrailing)
                         VStack(spacing: 14) {
-                            Image(systemName: "film").font(.system(size: 28, weight: .ultraLight))
+                            if loading { DotSpinner(size: 28) }
+                            else { Image(systemName: "film").font(.system(size: 28, weight: .ultraLight)) }
                             Text(title).font(.system(size: 16, weight: .medium)).multilineTextAlignment(.center).lineLimit(4)
                         }.foregroundStyle(Palette.muted).padding(20)
                     }
@@ -332,7 +341,10 @@ struct PosterView: View {
         }.accessibilityHidden(true)
             .task(id: url) {
                 poster = url.flatMap { PosterCache.shared.memoryImage(for: $0) }
-                guard let url else { return }
+                loading = false
+                guard poster == nil, let url else { return }
+                loading = true
+                defer { loading = false }
                 do {
                     let loaded = try await PosterCache.shared.image(for: url)
                     guard !Task.isCancelled else { return }

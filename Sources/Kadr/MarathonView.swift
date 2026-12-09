@@ -52,7 +52,7 @@ struct MarathonView: View {
             } else {
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 22) {
                     ForEach(values) { value in
-                        MarathonCard(marathon: value, watched: value.watchedCount(in: model.entries)) { selectedID = value.id }
+                        MarathonCard(marathon: value, watched: value.watchedCount(in: model.entries), average: value.averageRating(in: model.entries)) { selectedID = value.id }
                     }
                 }
             }
@@ -79,6 +79,8 @@ struct MarathonView: View {
                         Label(value.durationLabel, systemImage: "clock")
                             .help(value.unknownDurationCount > 0 ? "Длительность не указана у \(value.unknownDurationCount) фильмов" : "Общая длительность фильмов")
                         Label("\(watched) из \(value.movies.count) просмотрено", systemImage: "checkmark.circle")
+                        Label(value.averageRating(in: model.entries).map { "\($0.ratingText) · ср. оценка" } ?? "Нет моей оценки", systemImage: "star.fill")
+                            .help("Средняя личная оценка просмотренных частей. Без оценки не учитываются; 11 считается как 10.")
                     }.font(.system(size: 12)).foregroundStyle(Palette.accent)
                 }
                 Spacer(minLength: 0)
@@ -144,6 +146,7 @@ struct MarathonView: View {
 private struct MarathonCard: View {
     let marathon: MovieMarathon
     let watched: Int
+    let average: Double?
     let action: () -> Void
     @State private var hovered = false
     private var covers: [Movie] {
@@ -173,7 +176,15 @@ private struct MarathonCard: View {
                     Spacer(minLength: 8)
                     Image(systemName: "arrow.up.right").font(.system(size: 12)).foregroundStyle(Palette.muted).padding(.top, 3)
                 }
-                Text("\(filmCountText(marathon.movies.count)) · \(marathon.durationLabel)").font(.system(size: 11)).foregroundStyle(Palette.muted)
+                HStack(spacing: 8) {
+                    Text("\(filmCountText(marathon.movies.count)) · \(marathon.durationLabel)").font(.system(size: 11)).foregroundStyle(Palette.muted)
+                    Spacer(minLength: 0)
+                    Label(average?.ratingText ?? "—", systemImage: "star.fill")
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 7).padding(.vertical, 4)
+                        .background(Palette.ratingBackground(average), in: Capsule())
+                        .help("Моя средняя оценка просмотренных частей. 11 учитывается как 10.")
+                }
                 HStack(spacing: 9) {
                     MarathonProgress(watched: watched, total: marathon.movies.count).accessibilityHidden(true)
                     Text("\(watched)/\(marathon.movies.count)").font(.system(size: 10, weight: .medium)).monospacedDigit().foregroundStyle(Palette.muted)
@@ -183,7 +194,7 @@ private struct MarathonCard: View {
                 .contentShape(RoundedRectangle(cornerRadius: 16))
         }.buttonStyle(.plain).onHover { hovered = $0 }.animation(.easeInOut(duration: 0.15), value: hovered)
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
-            .accessibilityLabel("\(marathon.name), \(filmCountText(marathon.movies.count)), просмотрено \(watched). Открыть подборку")
+            .accessibilityLabel("\(marathon.name), \(filmCountText(marathon.movies.count)), просмотрено \(watched), моя средняя оценка \(average?.ratingText ?? "не выставлена"). Открыть подборку")
     }
 }
 

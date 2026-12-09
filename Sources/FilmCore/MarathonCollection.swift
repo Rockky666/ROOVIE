@@ -17,6 +17,11 @@ public struct MovieMarathon: Codable, Identifiable, Equatable, Sendable {
         let watched = Set(library.filter { $0.status == .watched }.map(\.id))
         return movies.filter { watched.contains($0.id) }.count
     }
+    public func averageRating(in library: [LibraryEntry]) -> Double? {
+        let ids = Set(movies.map(\.id))
+        let ratings = library.filter { ids.contains($0.id) && $0.status == .watched }.compactMap(\.statisticalRating)
+        return ratings.isEmpty ? nil : ratings.reduce(0, +) / Double(ratings.count)
+    }
     public func editableCopy() -> MovieMarathon {
         MovieMarathon(name: name, summary: summary, groups: [MarathonGroup(title: "Мой порядок просмотра", movies: movies)])
     }

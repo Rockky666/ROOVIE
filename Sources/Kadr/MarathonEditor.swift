@@ -111,7 +111,7 @@ struct MarathonEditor: View {
             if online && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Введите название для поиска в каталоге ПоискКино.").font(.system(size: 12)).foregroundStyle(Palette.muted)
             }
-            if searching { ProgressView().controlSize(.small).frame(maxWidth: .infinity) }
+            if searching { DotSpinner(size: 24).frame(maxWidth: .infinity) }
             if let searchError {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(searchError).font(.system(size: 11)).foregroundStyle(Palette.muted)
@@ -128,7 +128,7 @@ struct MarathonEditor: View {
                     }
                     if online && page < pages {
                         Button { Task { await more() } } label: {
-                            HStack { if loadingMore { ProgressView().controlSize(.mini) }; Text("Показать ещё") }
+                            HStack { if loadingMore { DotSpinner(size: 16) }; Text("Показать ещё") }
                         }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accent).disabled(loadingMore).padding(10)
                     }
                 }

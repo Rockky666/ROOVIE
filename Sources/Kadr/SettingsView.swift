@@ -11,7 +11,7 @@ struct SettingsView: View {
     @State private var testSuccess = false
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 2.1.1").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
+            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 2.2").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
             VStack(alignment: .leading, spacing: 14) {
                 Label("ПоискКино API", systemImage: "key.horizontal").font(.system(size: 15, weight: .semibold))
                 Text("Ключ нужен для поиска и загрузки информации о фильмах. Он хранится в Связке ключей macOS.").font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
@@ -27,7 +27,7 @@ struct SettingsView: View {
                             } catch { testSuccess = false; testMessage = AppModel.message(error) }
                             testing = false
                         }
-                    } label: { HStack { if testing { ProgressView().controlSize(.mini) }; Text("Проверить подключение") } }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accent).disabled(testing || key.isEmpty)
+                    } label: { HStack { if testing { DotSpinner(size: 16) }; Text("Проверить подключение") } }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accent).disabled(testing || key.isEmpty)
                     Spacer()
                     Link("Получить ключ ↗", destination: URL(string: "https://poiskkino.dev/")!).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 }

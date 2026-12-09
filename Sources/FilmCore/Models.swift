@@ -16,6 +16,8 @@ public struct Movie: Codable, Identifiable, Equatable, Sendable {
     public var countries: [NamedValue]?
     public var persons: [Person]?
     public var isSeries: Bool?
+    public var type: String?
+    public var typeNumber: Int?
     public var watchability: Watchability?
     public var slogan: String?
     public var ratingMpaa: String?
