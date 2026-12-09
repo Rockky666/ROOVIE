@@ -1,31 +1,52 @@
+import AppKit
 import SwiftUI
 import FilmCore
 
 struct RoovieGlass: ViewModifier {
-    var clear = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(Palette.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8) }
         } else if #available(macOS 26.0, *) {
-            content.glassEffect((clear ? Glass.clear : Glass.regular).interactive(), in: Capsule())
+            content.background { frostSurface }
+                .glassEffect(.regular.tint(Palette.surface.opacity(0.18)).interactive(), in: Capsule())
                 .overlay {
                     Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.27), .white.opacity(0.035), .white.opacity(0.13)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
                         .allowsHitTesting(false)
                 }
         } else {
             content.background {
-                Capsule().fill(.ultraThinMaterial).opacity(clear ? 0.5 : 1)
-                    .overlay { if !clear { Capsule().fill(Palette.controlGradient.opacity(0.35)) } }
+                frostSurface
                     .overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.06), .white.opacity(0.16)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8) }
             }
         }
     }
+    private var frostSurface: some View {
+        FrostedGlassMaterial().clipShape(Capsule())
+            .overlay { Capsule().fill(Palette.controlGradient.opacity(0.32)) }
+            .allowsHitTesting(false)
+    }
+}
+
+private struct FrostedGlassMaterial: NSViewRepresentable {
+    func makeNSView(context: Context) -> MaterialView {
+        let view = MaterialView()
+        view.material = .hudWindow
+        view.blendingMode = .withinWindow
+        // Keep the softer inactive-window material even while ROOVIE has focus.
+        view.state = .inactive
+        view.isEmphasized = false
+        return view
+    }
+    func updateNSView(_ view: MaterialView, context: Context) { view.state = .inactive }
+    final class MaterialView: NSVisualEffectView {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
 }
 
 extension View {
-    func roovieGlass(clear: Bool = false) -> some View { modifier(RoovieGlass(clear: clear)) }
+    func roovieGlass() -> some View { modifier(RoovieGlass()) }
 }
 
 struct MediaFilterControl: View {
