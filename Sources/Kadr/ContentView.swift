@@ -98,7 +98,7 @@ struct ContentView: View {
                     Text(later ? "Смотреть позже" : "В коллекции").font(.system(size: 24, weight: .bold))
                     Text("\(count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.accent).padding(.top, 2)
                 }
-                HStack(alignment: .top, spacing: 34) {
+                HStack(alignment: .bottom, spacing: 34) {
                     stat("\(count)", later ? "В планах" : "Просмотрено")
                     if later { stat(planned.durationText, "Время просмотра", width: 180, numberSize: 30) }
                     else { stat(model.filteredAverage?.ratingText ?? "—", "Ср. оценка") }
