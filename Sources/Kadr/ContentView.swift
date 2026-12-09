@@ -113,11 +113,10 @@ struct ContentView: View {
         }.frame(width: width)
     }
     private var libraryTools: some View {
-        VStack(alignment: .trailing, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 16) {
-                MediaFilterControl(selection: $model.mediaFilter)
-                Spacer(minLength: 0)
                 CoverSizeControl().environmentObject(model)
+                Spacer(minLength: 0)
                 HStack(spacing: 5) {
                     Button {
                         showsCollectionSearch.toggle()
@@ -136,6 +135,7 @@ struct ContentView: View {
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Сортировать коллекцию")
                 }.foregroundStyle(Palette.muted)
             }
+            MediaFilterControl(selection: $model.mediaFilter)
             if showsCollectionSearch {
                 HStack(spacing: 7) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
@@ -145,6 +145,7 @@ struct ContentView: View {
                     }
                 }.font(.system(size: 12)).padding(.horizontal, 12).frame(width: 300, height: 34)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
     }

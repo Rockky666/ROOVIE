@@ -30,7 +30,6 @@ struct WakeSlider: View {
                     value = (PosterSizing.range.lowerBound + ratio * (PosterSizing.range.upperBound - PosterSizing.range.lowerBound)).rounded()
                 }.onEnded { _ in dragging = false })
         }.frame(height: 40).focusable().focused($focused).focusEffectDisabled()
-            .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(focused ? Palette.accent.opacity(0.6) : .clear, lineWidth: 1).padding(-5).allowsHitTesting(false) }
             .onMoveCommand { direction in
                 dragging = false
                 switch direction {
