@@ -62,7 +62,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Brand artwork
-IMDb – Simple Icons, https://cdn.simpleicons.org/imdb/F5C518
+IMDb – IMDB_Logo_2016.svg (supplied artwork, inline SVG paths for AppKit)
 KinoPub – https://kinopub.my/favicon-96x96.png
 Kinopoisk – see PlatformLogos/SOURCES.txt
 Award artwork – see AwardImages/SOURCES.txt

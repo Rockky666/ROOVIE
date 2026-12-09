@@ -4,39 +4,87 @@ import FilmCore
 private struct BrandLogo: View {
     let name: String
     var body: some View {
-        if let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "BrandLogos"),
+        if let url = Bundle.module.url(forResource: name, withExtension: name == "imdb" ? "svg" : "png", subdirectory: "BrandLogos"),
            let image = NSImage(contentsOf: url) {
             Image(nsImage: image).renderingMode(.original).resizable().scaledToFit().accessibilityHidden(true)
         }
     }
 }
 
-struct PublicScore: View {
+struct MovieViewingControls: View {
+    let movie: Movie
+    let watch: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 13) {
+                HStack(spacing: 8) {
+                    let hasKP = (movie.rating?.kp ?? 0) > 0
+                    if let kp = movie.rating?.kp, hasKP {
+                        PublicScore(brand: "kinopoisk", score: kp)
+                    }
+                    if let imdb = movie.rating?.imdb, imdb > 0 {
+                        PublicScore(brand: "imdb", score: imdb)
+                            .padding(.leading, hasKP ? 10 : 0)
+                    }
+                    if let age = movie.ageRating { Pill(text: "\(age)+") }
+                }
+                if let votes = movie.votes?.kp, votes > 0 {
+                    Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на Кинопоиске")
+                        .font(.system(size: 10)).foregroundStyle(Palette.muted)
+                }
+            }
+            ViewingActions(watch: watch)
+        }
+    }
+}
+
+private struct PublicScore: View {
     let brand: String
     let score: Double
     var body: some View {
         HStack(spacing: 7) {
-            BrandLogo(name: brand).frame(width: 26, height: 26)
-                .background(.black, in: RoundedRectangle(cornerRadius: 5))
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+            if brand == "imdb" {
+                BrandLogo(name: brand).frame(width: 44, height: 22)
+            } else {
+                BrandLogo(name: brand).frame(width: 26, height: 26)
+                    .background(.black, in: RoundedRectangle(cornerRadius: 5))
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+            }
             Text(score.ratingText).font(.system(size: 14, weight: .semibold)).monospacedDigit()
         }.accessibilityElement(children: .ignore)
             .accessibilityLabel("\(brand == "imdb" ? "IMDb" : "Кинопоиск") \(score.ratingText)")
     }
 }
 
-struct WatchButton: View {
-    let action: () -> Void
+private struct ViewingActions: View {
+    let watch: () -> Void
     @State private var hovered = false
+
     var body: some View {
-        Button(action: action) {
-            Label("Смотреть", systemImage: "play.fill")
-                .font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                .padding(.horizontal, 26).frame(height: 48)
-                .background(LinearGradient(colors: [Color(red: 0.1, green: 0.48, blue: 0),
-                    Color(red: 0.26, green: 0.88, blue: 0.04)], startPoint: .leading, endPoint: .trailing), in: Capsule())
-                .brightness(hovered ? 0.06 : 0).contentShape(Capsule())
-        }.buttonStyle(.plain).onHover { hovered = $0 }
+        HStack(spacing: 13) {
+            Button(action: watch) {
+                HStack(spacing: 13) {
+                    Image(systemName: "play.fill").font(.system(size: 15))
+                    Text("Смотреть")
+                }.frame(width: 180, height: 50)
+                    .background(LinearGradient(colors: [Color(red: 0.1, green: 0.48, blue: 0),
+                        Color(red: 0.26, green: 0.88, blue: 0.04)], startPoint: .leading, endPoint: .trailing), in: Capsule())
+                    .brightness(hovered ? 0.06 : 0).contentShape(Capsule())
+            }.onHover { hovered = $0 }
+
+            Button(action: {}) {
+                Text("Трейлер").frame(width: 136, height: 50)
+                    .background(LinearGradient(colors: [Color(white: 0.21), Color(red: 0.10, green: 0.115, blue: 0.095)],
+                        startPoint: .leading, endPoint: .trailing), in: Capsule())
+            }.buttonStyle(TrailerPlaceholderStyle()).disabled(true)
+        }.buttonStyle(.plain).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+    }
+}
+
+private struct TrailerPlaceholderStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 

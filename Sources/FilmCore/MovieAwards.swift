@@ -52,7 +52,7 @@ public struct MovieAward: Codable, Equatable, Identifiable, Sendable {
     }
     public var category: String {
         let text = nomination?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? "Номинация не указана" : text
+        return text.isEmpty ? "Категория не указана" : text
     }
     public var resultTitle: String { winning == true ? "Победа" : winning == false ? "Номинация" : "Участие" }
 }
@@ -79,6 +79,11 @@ public struct MovieAwardsSnapshot: Codable, Equatable, Sendable {
     }
     public var wins: Int { validItems.filter { $0.winning == true }.count }
     public var nominations: Int { validItems.filter { $0.winning == false }.count }
+    public var winningGroups: [MovieAwardGroup] {
+        var winsOnly = self
+        winsOnly.items = items.filter { $0.winning == true }
+        return winsOnly.groups
+    }
     public var groups: [MovieAwardGroup] {
         return Dictionary(grouping: validItems, by: \.groupID).map { key, values in
             MovieAwardGroup(id: key, items: values.sorted {

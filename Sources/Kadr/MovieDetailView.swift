@@ -39,16 +39,7 @@ struct MovieDetailView: View {
                                     Text(film.title).font(.system(size: 30, weight: .medium)).fixedSize(horizontal: false, vertical: true)
                                     if let original = film.alternativeName, !original.isEmpty, original != film.title { Text(original).font(.system(size: 12)).foregroundStyle(Palette.muted) }
                                     Text(film.metadata).font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
-                                    HStack(spacing: 8) {
-                                        if let kp = film.rating?.kp, kp > 0 { PublicScore(brand: "kinopoisk", score: kp) }
-                                        if let imdb = film.rating?.imdb, imdb > 0 { PublicScore(brand: "imdb", score: imdb) }
-                                        if let age = film.ageRating { Pill(text: "\(age)+") }
-                                    }
-                                    if let votes = film.votes?.kp, votes > 0 {
-                                        Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на Кинопоиске")
-                                            .font(.system(size: 10)).foregroundStyle(Palette.muted)
-                                    }
-                                    WatchButton { showPlatforms = true }.padding(.top, 3)
+                                    MovieViewingControls(movie: film) { showPlatforms = true }
                                 }.padding(.top, 6)
                             }
                             VStack(alignment: .leading, spacing: 12) {

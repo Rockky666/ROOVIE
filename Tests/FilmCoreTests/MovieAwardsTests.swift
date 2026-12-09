@@ -35,6 +35,19 @@ final class MovieAwardsTests: XCTestCase {
         XCTAssertEqual(oscar.items.first?.resultTitle, "Победа")
         XCTAssertTrue(oscar.items.contains { $0.category == "Лучшие визуальные эффекты" && $0.winning == true })
     }
+    func testAwardCarouselShowsOnlyConfirmedWins() throws {
+        let page = try JSONDecoder().decode(MovieAwardsPage.self, from: data("movie-awards-fixture"))
+        var snapshot = MovieAwardsSnapshot(movieID: 258687, items: page.docs)
+        let groups = snapshot.winningGroups
+        XCTAssertEqual(groups.flatMap(\.items).count, 9)
+        XCTAssertTrue(groups.flatMap(\.items).allSatisfy { $0.winning == true })
+        XCTAssertFalse(groups.contains { $0.id == "golden_globes" })
+        XCTAssertEqual(groups.first { $0.id == "oscar" }?.items.count, 1)
+        snapshot.items.removeAll { $0.winning == true }
+        snapshot.items[0].winning = nil
+        XCTAssertTrue(snapshot.winningGroups.isEmpty)
+    }
+
     func testDuplicatesAndRecordsForOtherFilmsDoNotInflateCounts() throws {
         let page = try JSONDecoder().decode(MovieAwardsPage.self, from: data("movie-awards-fixture"))
         let record = try XCTUnwrap(page.docs.first)
