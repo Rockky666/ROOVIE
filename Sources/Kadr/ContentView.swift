@@ -81,7 +81,7 @@ struct ContentView: View {
                 navigationItem(.collection)
                 navigationItem(.watchlist)
                 navigationItem(.marathon)
-            }.padding(4).roovieGlass(clear: true).offset(x: -40)
+            }.padding(4).roovieGlass().offset(x: -40)
         }.frame(height: 48).padding(.horizontal, 34).padding(.top, 44).padding(.bottom, 36)
     }
     private func navigationItem(_ section: Section) -> some View {
@@ -258,7 +258,7 @@ struct TopBarControlStyle: ButtonStyle {
         @State private var hovered = false
         var body: some View {
             configuration.label.foregroundStyle(Palette.text)
-                .roovieGlass(clear: true)
+                .roovieGlass()
                 .overlay { Capsule().stroke(Color.white.opacity(hovered ? 0.25 : 0), lineWidth: 0.8) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .onHover { hovered = $0 }.animation(.easeInOut(duration: 0.14), value: hovered)
