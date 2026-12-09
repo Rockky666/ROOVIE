@@ -79,7 +79,7 @@ struct ContentView: View {
                 navigationItem(.collection)
                 navigationItem(.watchlist)
                 navigationItem(.marathon)
-            }.padding(4).roovieGlass().offset(x: -40)
+            }.padding(4).offset(x: -40)
         }.frame(height: 48).padding(.horizontal, 34).padding(.top, 44).padding(.bottom, 36)
     }
     private func navigationItem(_ section: Section) -> some View {
@@ -113,9 +113,8 @@ struct ContentView: View {
         }.frame(width: width)
     }
     private var libraryTools: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .trailing, spacing: 12) {
             HStack(spacing: 16) {
-                CoverSizeControl().environmentObject(model)
                 Spacer(minLength: 0)
                 HStack(spacing: 5) {
                     Button {
@@ -134,6 +133,7 @@ struct ContentView: View {
                     } label: { Image(systemName: "arrow.up.arrow.down").frame(width: 28, height: 32) }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Сортировать коллекцию")
                 }.foregroundStyle(Palette.muted)
+                CoverSizeControl().environmentObject(model)
             }
             MediaFilterControl(selection: $model.mediaFilter)
             if showsCollectionSearch {
@@ -254,8 +254,7 @@ struct TopBarControlStyle: ButtonStyle {
         @State private var hovered = false
         var body: some View {
             configuration.label.foregroundStyle(Palette.text)
-                .roovieGlass()
-                .overlay { Capsule().stroke(Color.white.opacity(hovered ? 0.25 : 0), lineWidth: 0.8) }
+                .background(hovered ? Color.white.opacity(0.05) : .clear, in: Capsule())
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .onHover { hovered = $0 }.animation(.easeInOut(duration: 0.14), value: hovered)
         }
