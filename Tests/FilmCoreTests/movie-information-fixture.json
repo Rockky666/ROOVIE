@@ -1,0 +1,599 @@
+{
+  "id": 258687,
+  "name": "Интерстеллар",
+  "alternativeName": "Interstellar",
+  "year": 2014,
+  "description": "Когда засуха, пыльные бури и вымирание растений приводят человечество к продовольственному кризису, коллектив исследователей и учёных отправляется сквозь червоточину (которая предположительно соединяет области пространства-времени через большое расстояние) в путешествие, чтобы превзойти прежние ограничения для космических путешествий человека и найти планету с подходящими для человечества условиями.",
+  "shortDescription": "Отец летит к звёздам ради будущего детей — и всего человечества. Космическая одиссея Кристофера Нолана",
+  "movieLength": 169,
+  "ageRating": 18,
+  "poster": {
+    "previewUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/430042eb-ee69-4818-aed0-a312400a26bf/300x450",
+    "url": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/430042eb-ee69-4818-aed0-a312400a26bf/600x900"
+  },
+  "rating": {
+    "filmCritics": 7.1,
+    "imdb": 8.7,
+    "kp": 8.685,
+    "russianFilmCritics": 80.6452
+  },
+  "genres": [
+    {
+      "id": 2,
+      "name": "фантастика",
+      "slug": "sci-fi"
+    },
+    {
+      "id": 8,
+      "name": "драма",
+      "slug": "drama"
+    },
+    {
+      "id": 10,
+      "name": "приключения",
+      "slug": "adventure"
+    }
+  ],
+  "countries": [
+    {
+      "id": 1,
+      "name": "США"
+    },
+    {
+      "id": 11,
+      "name": "Великобритания"
+    },
+    {
+      "id": 6,
+      "name": "Канада"
+    }
+  ],
+  "persons": [
+    {
+      "enName": "Christopher Nolan",
+      "enProfession": "director",
+      "id": 41477,
+      "name": "Кристофер Нолан",
+      "profession": "режиссеры",
+      "professionId": 2,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/c16e1382-d91d-4cfc-b179-ce8757a41b10/300x300"
+    },
+    {
+      "enName": "Christopher Nolan",
+      "enProfession": "producer",
+      "id": 41477,
+      "name": "Кристофер Нолан",
+      "profession": "продюсеры",
+      "professionId": 3,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/c16e1382-d91d-4cfc-b179-ce8757a41b10/300x300"
+    },
+    {
+      "enName": "Lynda Obst",
+      "enProfession": "producer",
+      "id": 31741,
+      "name": "Линда Обст",
+      "profession": "продюсеры",
+      "professionId": 3,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/b7a2d20f-51ea-4fb9-9997-ed912ac3cd32/300x300"
+    },
+    {
+      "enName": "Emma Thomas",
+      "enProfession": "producer",
+      "id": 41489,
+      "name": "Эмма Томас",
+      "profession": "продюсеры",
+      "professionId": 3,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/3762a8bc-9e04-4150-8102-8c4a8616f7eb/300x300"
+    },
+    {
+      "enName": "Kaari Autry",
+      "enProfession": "producer",
+      "id": 2262935,
+      "name": "Каари Отри",
+      "profession": "продюсеры",
+      "professionId": 3
+    },
+    {
+      "enName": "Jonathan Nolan",
+      "enProfession": "writer",
+      "id": 55539,
+      "name": "Джонатан Нолан",
+      "profession": "сценаристы",
+      "professionId": 4,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/5b159167-45fc-4b6c-92c3-23d13e8daed8/300x300"
+    },
+    {
+      "enName": "Christopher Nolan",
+      "enProfession": "writer",
+      "id": 41477,
+      "name": "Кристофер Нолан",
+      "profession": "сценаристы",
+      "professionId": 4,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/c16e1382-d91d-4cfc-b179-ce8757a41b10/300x300"
+    },
+    {
+      "enName": "Hans Zimmer",
+      "enProfession": "composer",
+      "id": 50590,
+      "name": "Ханс Циммер",
+      "profession": "композиторы",
+      "professionId": 5,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/e2b4da28-398a-48b8-91af-b42174e7cdc5/300x300"
+    },
+    {
+      "enName": "Hoyte van Hoytema",
+      "enProfession": "operator",
+      "id": 758887,
+      "name": "Хойте Ван Хойтема",
+      "profession": "операторы",
+      "professionId": 6,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/f0eb86cd-4eb6-4985-95ab-0a02798c5dc7/300x300"
+    },
+    {
+      "enName": "Nathan Crowley",
+      "enProfession": "design",
+      "id": 1642584,
+      "name": "Нэйтан Краули",
+      "profession": "художники",
+      "professionId": 7,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/8d98540c-ba9d-4260-81db-9c0568d30d51/300x300"
+    },
+    {
+      "enName": "Kendelle Elliott",
+      "enProfession": "design",
+      "id": 1987056,
+      "name": "Кенделл Эллиотт",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Eggert Ketilsson",
+      "enProfession": "design",
+      "id": 1623430,
+      "name": "Эггерт Кетилссон",
+      "profession": "художники",
+      "professionId": 7,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/45943983-085d-4868-bc14-929731c5a0f7/300x300"
+    },
+    {
+      "enName": "David F. Klassen",
+      "enProfession": "design",
+      "id": 1986604,
+      "name": "Дэвид Ф. Классен",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Josh Lusby",
+      "enProfession": "design",
+      "id": 3490096,
+      "name": "Джош Ласби",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Agata Maliauka",
+      "enProfession": "design",
+      "id": 3671623,
+      "profession": "художники",
+      "professionId": 7,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/91b05dc3-d45a-4f9b-8bf7-90d1ead026e2/300x300"
+    },
+    {
+      "enName": "Eric Sundahl",
+      "enProfession": "design",
+      "id": 2010855,
+      "name": "Эрик Сандаль",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Dean Wolcott",
+      "enProfession": "design",
+      "id": 1986015,
+      "name": "Дин Уолкотт",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Mary Zophres",
+      "enProfession": "design",
+      "id": 1529219,
+      "name": "Мэри Зофрис",
+      "profession": "художники",
+      "professionId": 7,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/f27ab846-17b8-4863-821c-4fe0b99cd42f/300x300"
+    },
+    {
+      "enName": "Gary Fettis",
+      "enProfession": "design",
+      "id": 1986331,
+      "name": "Гари Феттис",
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Helen Kozora",
+      "enProfession": "design",
+      "id": 3470765,
+      "profession": "художники",
+      "professionId": 7
+    },
+    {
+      "enName": "Lee Smith",
+      "enProfession": "editor",
+      "id": 2354627,
+      "name": "Ли Смит",
+      "profession": "монтажеры",
+      "professionId": 8,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/1b1b556d-e55b-41c6-b962-75fc4b548a48/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1078858,
+      "name": "Василий Дахненко",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/aabd4768-1ee8-448e-90d5-20ee130f4795/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1663494,
+      "name": "Марьяна Спивак",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/13769e5d-b40e-4a8d-9f40-ec3765e77f2f/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1824212,
+      "name": "Наталья Грачёва",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/70fdcfe0-f4af-435f-a417-aceeb35beaf3/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 2531039,
+      "name": "Анна Драгилева",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/f4f058fd-5517-4bf6-8f17-74950fc26d17/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 193823,
+      "name": "Борис Быстров",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/a54aa9ac-c4ac-4db2-9d12-8965c2a23dd9/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1826829,
+      "name": "Антон Морозов",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/f45f68cb-667f-4ccd-b96a-338484202dc5/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1787640,
+      "name": "Александр Хошабаев",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/62af223d-380e-4716-a382-f5f335e8b0b9/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1203447,
+      "name": "Андрей Вальц",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/3ed75289-1e27-4081-804e-99233f37fd26/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 313331,
+      "name": "Александр Воеводин",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/721d77a7-ebd3-4440-a0d4-dff03fb8a9d0/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 128002,
+      "name": "Сергей Быстрицкий",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/2a33784d-827b-4306-bf50-39f6abb89aea/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 3023832,
+      "name": "Иван Калинин",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/87d46853-b0af-453a-b1a7-375b29ccc4a5/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 290301,
+      "name": "Александра Назарова",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/680f92fd-a26e-4e41-92be-39c6abc09a73/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1621697,
+      "name": "Максим Шишков",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/495faa26-2ca4-4e1c-be3f-6a0a5ca72dc6/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1657902,
+      "name": "Кирилл Продолятченко",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/4627ad45-ef31-4df8-8ed0-aea88526d337/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1079073,
+      "name": "Андрей Бархударов",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/03a605f3-441c-47f4-a483-a123a0b57f30/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1616606,
+      "name": "Алексей Рязанцев",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/078cd0e5-f264-4c9d-879a-e1e40090d834/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1921569,
+      "name": "Иван Жарков",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/798c327e-23cd-41ff-b138-17e01ff36e5b/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 2909785,
+      "name": "Мария Фортунатова",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/90a82608-bb6b-4da9-b212-7be2bbb7bbd2/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 2460344,
+      "name": "Фёдор Дахненко",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/a55762b1-8d3e-4cfb-9d39-5608a787810f/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1079237,
+      "name": "Юрий Сазонов",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/7699b716-268a-4d73-8f3d-58be796fe443/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 325814,
+      "name": "Рудольф Панков",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/7662416f-e96f-4db2-a916-aa21628a0d36/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 590562,
+      "name": "Олег Форостенко",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/57a05bf1-ed33-49cf-899f-16cca6ff4f93/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1348569,
+      "name": "Александр Хотченков",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/0f3c3587-c355-42fc-95a3-7c9461058bd8/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1616407,
+      "name": "Всеволод Кузнецов",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/8dfe35d7-782d-467b-94c0-221364444bd9/300x300"
+    },
+    {
+      "enProfession": "voiceover",
+      "id": 1663547,
+      "name": "Пётр Тобилевич",
+      "profession": "актеры дубляжа",
+      "professionId": 9,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/c1fa53ff-86e7-43c0-8e5c-4191d6a1ec58/300x300"
+    },
+    {
+      "enName": "Matthew McConaughey",
+      "enProfession": "actor",
+      "id": 797,
+      "name": "Мэттью Макконахи",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/be291c0e-1a00-4506-b07c-3c3079ef977e/300x300"
+    },
+    {
+      "enName": "Anne Hathaway",
+      "enProfession": "actor",
+      "id": 38703,
+      "name": "Энн Хэтэуэй",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/9750ea26-da2a-4bac-94f5-9d59ad29742f/300x300"
+    },
+    {
+      "enName": "Jessica Chastain",
+      "enProfession": "actor",
+      "id": 1111242,
+      "name": "Джессика Честейн",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/789444bc-0c44-4d90-aa13-a555f1b08c6f/300x300"
+    },
+    {
+      "enName": "Mackenzie Foy",
+      "enProfession": "actor",
+      "id": 2007922,
+      "name": "Маккензи Фой",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/202cba90-4f3a-44eb-aa15-961b4b5cf9f0/300x300"
+    },
+    {
+      "enName": "Michael Caine",
+      "enProfession": "actor",
+      "id": 3711,
+      "name": "Майкл Кейн",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/04543c9c-9d48-46a4-8f61-86bd2aeeb983/300x300"
+    },
+    {
+      "enName": "David Gyasi",
+      "enProfession": "actor",
+      "id": 34831,
+      "name": "Дэвид Джеси",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/cd0be687-292c-4746-b12d-1679fd697b37/300x300"
+    },
+    {
+      "enName": "Wes Bentley",
+      "enProfession": "actor",
+      "id": 3,
+      "name": "Уэс Бентли",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/58126339-ef07-4af3-9676-0a4214707f00/300x300"
+    },
+    {
+      "enName": "Casey Affleck",
+      "enProfession": "actor",
+      "id": 4,
+      "name": "Кейси Аффлек",
+      "profession": "актеры",
+      "professionId": 1,
+      "photo": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/520180c7-4d33-4082-801c-83efbbb58321/300x300"
+    }
+  ],
+  "isSeries": false,
+  "watchability": {
+    "items": []
+  },
+  "slogan": "Следующий шаг человечества станет величайшим",
+  "ratingMpaa": "pg13",
+  "budget": {
+    "currency": "$",
+    "value": 165000000
+  },
+  "fees": {
+    "russia": {
+      "currency": "$",
+      "value": 26192066
+    },
+    "usa": {
+      "currency": "$",
+      "value": 203227580
+    },
+    "world": {
+      "currency": "$",
+      "value": 773889028
+    }
+  },
+  "premiere": {
+    "bluray": "2015-04-09T00:00:00.000Z",
+    "dvd": "2015-04-09T00:00:00.000Z",
+    "rerelease": "2021-08-26T00:00:00.000Z",
+    "russia": "2014-11-06T00:00:00.000Z",
+    "world": "2014-10-26T00:00:00.000Z"
+  },
+  "votes": {
+    "filmCritics": 374,
+    "imdb": 2641779,
+    "kp": 1224802,
+    "russianFilmCritics": 31
+  },
+  "top250": 1,
+  "awards": [
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "title": "Оскар",
+          "year": 2015
+        },
+        "title": "Лучший звук"
+      },
+      "winning": false
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "title": "Оскар",
+          "year": 2015
+        },
+        "title": "Лучший монтаж звука"
+      },
+      "winning": false
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "title": "Оскар",
+          "year": 2015
+        },
+        "title": "Лучшие визуальные эффекты"
+      },
+      "winning": true
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "title": "Оскар",
+          "year": 2015
+        },
+        "title": "Лучший саундтрек"
+      },
+      "winning": false
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "title": "Оскар",
+          "year": 2015
+        },
+        "title": "Лучшая работа художника-постановщика"
+      },
+      "winning": false
+    }
+  ]
+}

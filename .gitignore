@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+.DS_Store
+*.xcuserstate
+*.xcuserdata/
+
+# Local configuration and generated app bundles
+.env
+.env.*
+!.env.example
+*.app/
+*.zip
+DerivedData/

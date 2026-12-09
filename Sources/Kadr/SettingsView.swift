@@ -1,0 +1,58 @@
+import SwiftUI
+import FilmCore
+
+struct SettingsView: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) var dismiss
+    @State private var key = ""
+    @State private var europe = false
+    @State private var testing = false
+    @State private var testMessage: String?
+    @State private var testSuccess = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 2.1.1").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
+            VStack(alignment: .leading, spacing: 14) {
+                Label("ПоискКино API", systemImage: "key.horizontal").font(.system(size: 15, weight: .semibold))
+                Text("Ключ нужен для поиска и загрузки информации о фильмах. Он хранится в Связке ключей macOS.").font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
+                SecureField("API-ключ", text: $key).textFieldStyle(.plain).padding(13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 9)).accessibilityLabel("API-ключ ПоискКино")
+                Toggle("Использовать европейский сервер", isOn: $europe).font(.system(size: 12)).toggleStyle(.switch).controlSize(.small)
+                HStack {
+                    Button {
+                        testing = true; testMessage = nil
+                        Task {
+                            do {
+                                _ = try await MovieAPI().search("Интерстеллар", key: key.trimmingCharacters(in: .whitespacesAndNewlines), europe: europe)
+                                testSuccess = true; testMessage = "Подключение работает"
+                            } catch { testSuccess = false; testMessage = AppModel.message(error) }
+                            testing = false
+                        }
+                    } label: { HStack { if testing { ProgressView().controlSize(.mini) }; Text("Проверить подключение") } }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accent).disabled(testing || key.isEmpty)
+                    Spacer()
+                    Link("Получить ключ ↗", destination: URL(string: "https://poiskkino.dev/")!).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                }
+                if let testMessage { Text(testMessage).font(.system(size: 11)).foregroundStyle(testSuccess ? .green : .orange).fixedSize(horizontal: false, vertical: true) }
+            }
+            Rectangle().fill(Palette.line).frame(height: 1)
+            VStack(alignment: .leading, spacing: 14) {
+                Label("Ваша коллекция", systemImage: "externaldrive").font(.system(size: 15, weight: .semibold))
+                Text("Фильмы, оценки и заметки сохраняются на этом Mac. Экспортируйте файл для резервной копии или переноса.").font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
+                HStack(spacing: 12) {
+                    Button("Экспорт…", action: model.exportLibrary).buttonStyle(AccentButton(secondary: true))
+                    Button("Импорт…", action: model.importLibrary).buttonStyle(AccentButton(secondary: true))
+                    Spacer()
+                    Button("Папка данных") { NSWorkspace.shared.selectFile(model.repository.fileURL.path, inFileViewerRootedAtPath: model.repository.fileURL.deletingLastPathComponent().path) }.buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                }
+                Text("При импорте коллекции объединяются. Для повторяющихся фильмов сохраняется более свежая запись.").font(.system(size: 10)).foregroundStyle(Palette.muted).lineSpacing(3)
+            }
+            Spacer(minLength: 0)
+            HStack {
+                Text("Данные о фильмах · ПоискКино").font(.system(size: 10)).foregroundStyle(Palette.muted)
+                Spacer()
+                Button("Отмена") { dismiss() }.buttonStyle(AccentButton(secondary: true))
+                Button("Сохранить") { if model.saveSettings(key: key, europe: europe) { dismiss() } }.buttonStyle(AccentButton()).keyboardShortcut(.defaultAction)
+            }
+        }.padding(30).frame(width: 600, height: 600).background(Palette.background).foregroundStyle(Palette.text)
+            .onAppear { key = model.key; europe = model.europe }
+    }
+}

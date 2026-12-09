@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "sundance",
+    "id": 24,
+    "name": "Сандэнс",
+    "alternativeName": "Sundance Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-sundance-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "sanseb",
+    "id": 23,
+    "name": "Сан-Себастьян",
+    "alternativeName": "San Sebastián International Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-sanseb-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "kinotavr",
+    "id": 22,
+    "name": "Кинотавр",
+    "alternativeName": "Открытый российский кинофестиваль Кинотавр",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-kinotavr-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "karlovy_vary",
+    "id": 21,
+    "name": "Карловы Вары",
+    "alternativeName": "Karlovy Vary International Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-karlovy_vary-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "miff",
+    "id": 20,
+    "name": "ММКФ",
+    "alternativeName": "Московский Международный Кинофестиваль",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-miff-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "venice",
+    "id": 19,
+    "name": "Венецианский кинофестиваль",
+    "alternativeName": "Venice Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-venice-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "berlin",
+    "id": 18,
+    "name": "Берлинский кинофестиваль",
+    "alternativeName": "Berlin International Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-berlin-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "cannes",
+    "id": 17,
+    "name": "Каннский кинофестиваль",
+    "alternativeName": "Cannes Film Festival",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-cannes-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "georges",
+    "id": 16,
+    "name": "Жорж",
+    "alternativeName": null,
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-georges-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "razzie",
+    "id": 15,
+    "name": "Золотая малина",
+    "alternativeName": "Razzie Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-razzie-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "mtv_russia",
+    "id": 14,
+    "name": "Кинонаграды «MTV-Россия»",
+    "alternativeName": "MTV-Russia Movie Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-mtv_russia-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "mtv",
+    "id": 13,
+    "name": "Премия канала «MTV»",
+    "alternativeName": "MTV Movie Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-mtv-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "efa",
+    "id": 12,
+    "name": "Европейская киноакадемия",
+    "alternativeName": "European Film Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-efa-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "asian",
+    "id": 11,
+    "name": "Азиатская киноакадемия",
+    "alternativeName": "Asian Film Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-asian-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "emmy",
+    "id": 10,
+    "name": "Эмми",
+    "alternativeName": "Emmy Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-emmy-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "goya",
+    "id": 9,
+    "name": "Гойя",
+    "alternativeName": "Goya Award",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-goya-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "saturn",
+    "id": 8,
+    "name": "Сатурн",
+    "alternativeName": "Academy of Science Fiction, Fantasy & Horror Films",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-saturn-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "orel",
+    "id": 7,
+    "name": "Золотой орел",
+    "alternativeName": "Национальная кинематографическая премия «Золотой орел»",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-orel-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "nika",
+    "id": 6,
+    "name": "Ника",
+    "alternativeName": "Национальная кинематографическая премия «Ника»",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-nika-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "sag",
+    "id": 5,
+    "name": "Премия Гильдии актеров",
+    "alternativeName": "Screen Actors Guild",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-sag-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "cesar",
+    "id": 4,
+    "name": "Сезар",
+    "alternativeName": "Cèsar Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-cesar-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "bafta",
+    "id": 3,
+    "name": "Британская академия",
+    "alternativeName": "BAFTA Awards",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-bafta-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "golden_globes",
+    "id": 2,
+    "name": "Золотой глобус",
+    "alternativeName": "Golden Globes",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-golden_globes-small.jpg",
+      "previewUrl": null
+    }
+  },
+  {
+    "slug": "oscar",
+    "id": 1,
+    "name": "Оскар",
+    "alternativeName": "Academy Awards, Oscar",
+    "logo": {
+      "url": "https://st.kp.yandex.net/images/award-oscar-small.jpg",
+      "previewUrl": null
+    }
+  }
+]

@@ -1,0 +1,9 @@
+Оригинальные цветные иконки из официальных источников платформ.
+Загружены 2026-12-08; изображения сохранены без изменения цветов.
+
+start: https://start.ru/static/images/favicon/apple-touch-icon.png
+premier: https://premier.one/apple-touch-icon-180x180-v3.png
+ivi: https://s3.dfs.ivi.ru/849c829d658baaeff512d766b0db3cce/dist/release_26.12.04_bc7157a5/storm/images/apple/192x192-precomposed.png
+okko: https://play.google.com/store/apps/details?id=ru.more.play&hl=ru
+Иконка: https://play-lh.googleusercontent.com/3qi0muO8onegHHOxSH6MP8_9ZyjaV-B1Dh8J5tkpPr-4Q7SYijeqoox41mCb93pF0NChJc6Nzu2CnKUZFg78EA=s0-br30
+kinopoisk: https://www.kinopoisk.ru/favicon.ico

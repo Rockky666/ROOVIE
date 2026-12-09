@@ -1,0 +1,26 @@
+Изображения премий и фестивалей: справочник ПоискКино /v1.5/award. Загружены 2026-12-09.
+
+sundance: https://st.kp.yandex.net/images/award-sundance-small.jpg
+sanseb: https://st.kp.yandex.net/images/award-sanseb-small.jpg
+kinotavr: https://st.kp.yandex.net/images/award-kinotavr-small.jpg
+karlovy_vary: https://st.kp.yandex.net/images/award-karlovy_vary-small.jpg
+miff: https://st.kp.yandex.net/images/award-miff-small.jpg
+venice: https://st.kp.yandex.net/images/award-venice-small.jpg
+berlin: https://st.kp.yandex.net/images/award-berlin-small.jpg
+cannes: https://st.kp.yandex.net/images/award-cannes-small.jpg
+georges: https://st.kp.yandex.net/images/award-georges-small.jpg
+razzie: https://st.kp.yandex.net/images/award-razzie-small.jpg
+mtv_russia: https://st.kp.yandex.net/images/award-mtv_russia-small.jpg
+mtv: https://st.kp.yandex.net/images/award-mtv-small.jpg
+efa: https://st.kp.yandex.net/images/award-efa-small.jpg
+asian: https://st.kp.yandex.net/images/award-asian-small.jpg
+emmy: https://st.kp.yandex.net/images/award-emmy-small.jpg
+goya: https://st.kp.yandex.net/images/award-goya-small.jpg
+saturn: https://st.kp.yandex.net/images/award-saturn-small.jpg
+orel: https://st.kp.yandex.net/images/award-orel-small.jpg
+nika: https://st.kp.yandex.net/images/award-nika-small.jpg
+sag: https://st.kp.yandex.net/images/award-sag-small.jpg
+cesar: https://st.kp.yandex.net/images/award-cesar-small.jpg
+bafta: https://st.kp.yandex.net/images/award-bafta-small.jpg
+golden_globes: https://st.kp.yandex.net/images/award-golden_globes-small.jpg
+oscar: https://st.kp.yandex.net/images/award-oscar-small.jpg

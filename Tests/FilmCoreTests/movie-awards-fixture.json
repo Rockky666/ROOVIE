@@ -1,0 +1,383 @@
+{
+  "docs": [
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1931,
+        "title": "Лучший сценарий"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e697"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1930,
+        "title": "Лучший режиссер"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e68a"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1938,
+        "title": "Лучший научно-фантастический фильм"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e678"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1942,
+        "title": "Лучший монтаж"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e672"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 3503,
+        "title": "Лучший молодой актер/актриса"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e668"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1926,
+        "title": "Лучший актер"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e641"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1934,
+        "title": "Лучшие спецэффекты"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e63b"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1944,
+        "title": "Лучшие декорации"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e62f"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 3502,
+        "title": "Лучшая музыка"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e61f"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1929,
+        "title": "Лучшая актриса второго плана"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e608"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "slug": "saturn",
+          "year": 2015,
+          "title": "Сатурн",
+          "id": 8
+        },
+        "id": 1927,
+        "title": "Лучшая актриса"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a53720fbeb506667e602"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "oscar",
+          "title": "Оскар",
+          "id": 1
+        },
+        "id": 1856,
+        "title": "Лучший саундтрек"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a52c20fbeb50666772e3"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "oscar",
+          "title": "Оскар",
+          "id": 1
+        },
+        "id": 1852,
+        "title": "Лучший монтаж звука"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a52c20fbeb50666772d9"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "oscar",
+          "title": "Оскар",
+          "id": 1
+        },
+        "id": 1850,
+        "title": "Лучший звук"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a52c20fbeb50666772c0"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "oscar",
+          "title": "Оскар",
+          "id": 1
+        },
+        "id": 1853,
+        "title": "Лучшие визуальные эффекты"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a52c20fbeb50666772a4"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "oscar",
+          "title": "Оскар",
+          "id": 1
+        },
+        "id": 2756,
+        "title": "Лучшая работа художника-постановщика"
+      },
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a52c20fbeb506667729f"
+    },
+    {
+      "nomination": {
+        "award": {
+          "slug": "golden_globes",
+          "year": 2015,
+          "title": "Золотой глобус",
+          "id": 2
+        },
+        "id": 1756,
+        "title": "Лучший саундтрек"
+      },
+      "movieId": 258687,
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a51920fbeb506666adef"
+    },
+    {
+      "movieId": 258687,
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "georges",
+          "title": "Жорж",
+          "id": 16
+        },
+        "id": 1570,
+        "title": "Лучшая зарубежная драма"
+      },
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a51420fbeb5066667d3c"
+    },
+    {
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "bafta",
+          "title": "Британская академия",
+          "id": 3
+        },
+        "id": 2769,
+        "title": "Лучший саундтрек"
+      },
+      "movieId": 258687,
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a4ff20fbeb506665a3f2"
+    },
+    {
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "bafta",
+          "title": "Британская академия",
+          "id": 3
+        },
+        "id": 1783,
+        "title": "Лучшие визуальные эффекты"
+      },
+      "movieId": 258687,
+      "winning": true,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a4ff20fbeb506665a3bc"
+    },
+    {
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "bafta",
+          "title": "Британская академия",
+          "id": 3
+        },
+        "id": 1786,
+        "title": "Лучшая работа художника-постановщика"
+      },
+      "movieId": 258687,
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a4ff20fbeb506665a3b7"
+    },
+    {
+      "nomination": {
+        "award": {
+          "year": 2015,
+          "slug": "bafta",
+          "title": "Британская академия",
+          "id": 3
+        },
+        "id": 1779,
+        "title": "Лучшая работа оператора"
+      },
+      "movieId": 258687,
+      "winning": false,
+      "createdAt": "2026-11-20T19:52:25.260Z",
+      "updatedAt": "2026-11-20T19:52:25.260Z",
+      "id": "6b00a4ff20fbeb506665a3b2"
+    }
+  ],
+  "limit": 250,
+  "next": null,
+  "prev": null,
+  "hasNext": false,
+  "hasPrev": false
+}
