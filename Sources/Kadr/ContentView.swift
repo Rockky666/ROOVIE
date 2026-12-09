@@ -22,6 +22,15 @@ struct ContentView: View {
                     }.scrollIndicators(.hidden)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            LinearGradient(stops: [
+                .init(color: Palette.background, location: 0),
+                .init(color: Palette.background.opacity(0.95), location: 0.3),
+                .init(color: Palette.background.opacity(0.65), location: 0.6),
+                .init(color: Palette.background.opacity(0.25), location: 0.82),
+                .init(color: Palette.background.opacity(0), location: 1)
+            ], startPoint: .top, endPoint: .bottom)
+                .frame(height: headerHeight + 32)
+                .allowsHitTesting(false).accessibilityHidden(true)
             header
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.background).foregroundStyle(Palette.text)
