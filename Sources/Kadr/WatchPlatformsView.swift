@@ -11,13 +11,10 @@ struct BrandLogo: View {
     }
 }
 
-struct MovieViewingControls: View {
+struct MovieRatingsView: View {
     let movie: Movie
-    let watch: () -> Void
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            VStack(alignment: .leading, spacing: 13) {
+        VStack(alignment: .leading, spacing: 13) {
                 HStack(spacing: 8) {
                     if let rating = movie.tmdbRating, rating > 0 {
                         PublicScore(brand: "tmdb", score: rating)
@@ -28,8 +25,6 @@ struct MovieViewingControls: View {
                     Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на TMDb")
                         .font(.system(size: 10)).foregroundStyle(Palette.muted)
                 }
-            }
-            ViewingActions(watch: watch)
         }
     }
 }
@@ -46,7 +41,7 @@ private struct PublicScore: View {
     }
 }
 
-private struct ViewingActions: View {
+struct ViewingActions: View {
     let watch: () -> Void
     @State private var hovered = false
 

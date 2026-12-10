@@ -29,16 +29,7 @@ struct MovieDetailView: View {
                 HStack(alignment: .top, spacing: 0) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
-                            HStack(alignment: .top, spacing: 24) {
-                                PosterView(url: film.posterURL, title: film.title).frame(width: 240, height: 360).clipShape(RoundedRectangle(cornerRadius: 10))
-                                VStack(alignment: .leading, spacing: 13) {
-                                    if let year = film.year { Text("\(String(year))\(" · " + (film.mediaKind == .movie ? "ФИЛЬМ" : film.mediaKind == .series ? "СЕРИАЛ" : film.mediaKind == .anime ? "АНИМЕ" : "МУЛЬТФИЛЬМ"))").font(.system(size: 9, weight: .semibold)).tracking(1.5).foregroundStyle(Palette.accent) }
-                                    Text(film.title).font(.system(size: 30, weight: .medium)).fixedSize(horizontal: false, vertical: true)
-                                    if let original = film.alternativeName, !original.isEmpty, original != film.title { Text(original).font(.system(size: 12)).foregroundStyle(Palette.muted) }
-                                    Text(film.metadata).font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
-                                    MovieViewingControls(movie: film) { showPlatforms = true }
-                                }.padding(.top, 6)
-                            }
+                            MovieDetailHeader(movie: film) { showPlatforms = true }
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("О фильме").font(.system(size: 16, weight: .semibold))
                                 if let slogan = film.slogan, !slogan.isEmpty {
