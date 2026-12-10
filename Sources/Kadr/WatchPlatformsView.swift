@@ -16,11 +16,11 @@ struct MovieRatingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
                 HStack(spacing: 8) {
-                    if let kp = movie.rating?.kp, kp > 0 { PublicScore(brand: "kinopoisk", score: kp) }
-                    if let imdb = movie.rating?.imdb, imdb > 0 { PublicScore(brand: "imdb", score: imdb).padding(.leading, 10) }
                     if let rating = movie.tmdbRating, rating > 0 {
                         PublicScore(brand: "tmdb", score: rating)
                     }
+                    if let kp = movie.rating?.kp, kp > 0 { PublicScore(brand: "kinopoisk", score: kp) }
+                    if let imdb = movie.rating?.imdb, imdb > 0 { PublicScore(brand: "imdb", score: imdb).padding(.leading, 10) }
                     if let age = movie.ageRating { Pill(text: "\(age)+") }
                 }
                 if let votes = movie.tmdbVotes, votes > 0 {

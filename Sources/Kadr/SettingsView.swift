@@ -13,7 +13,7 @@ struct SettingsView: View {
     @State private var testSuccess = false
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 3.1.0").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
+            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 3.1.1").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 14) {
