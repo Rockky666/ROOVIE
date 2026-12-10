@@ -44,6 +44,8 @@ private struct PublicScore: View {
 }
 
 struct ViewingActions: View {
+    @Environment(\.openURL) private var openURL
+    let trailerURL: URL?
     let watch: () -> Void
     @State private var hovered = false
 
@@ -59,16 +61,19 @@ struct ViewingActions: View {
                     .brightness(hovered ? 0.06 : 0).contentShape(Capsule())
             }.onHover { hovered = $0 }
 
-            Button(action: {}) {
+            Button {
+                if let trailerURL { openURL(trailerURL) }
+            } label: {
                 Text("Трейлер").frame(width: 136, height: 50)
                     .background(LinearGradient(colors: [Color(white: 0.21), Color(red: 0.10, green: 0.115, blue: 0.095)],
                         startPoint: .leading, endPoint: .trailing), in: Capsule())
-            }.buttonStyle(TrailerPlaceholderStyle()).disabled(true)
+            }.buttonStyle(TrailerButtonStyle()).disabled(trailerURL == nil)
+                .help(trailerURL == nil ? "Трейлер пока недоступен" : "Открыть трейлер в браузере")
         }.buttonStyle(.plain).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
     }
 }
 
-private struct TrailerPlaceholderStyle: ButtonStyle {
+private struct TrailerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
     }

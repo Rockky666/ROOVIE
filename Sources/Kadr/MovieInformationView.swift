@@ -81,21 +81,7 @@ struct MovieInformationView: View {
                     }
                 }
             }
-            let trailers = (movie.videos?.trailers ?? []).filter { $0.destinationURL != nil }
-            if !trailers.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Трейлеры").font(.system(size: 16, weight: .semibold))
-                    ForEach(Array(trailers.prefix(2).enumerated()), id: \.offset) { _, trailer in
-                        if let url = trailer.destinationURL {
-                            Link(destination: url) {
-                                HStack { Image(systemName: "play.rectangle"); Text(trailer.name?.isEmpty == false ? trailer.name! : "Смотреть трейлер").lineLimit(2); Spacer(); Image(systemName: "arrow.up.right").font(.system(size: 10)) }
-                                    .font(.system(size: 12)).foregroundStyle(Palette.accent).padding(12)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 9)).contentShape(Rectangle())
-                            }.buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
+
         }
     }
 }

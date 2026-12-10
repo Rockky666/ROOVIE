@@ -34,7 +34,7 @@ struct MovieDetailHeader: View {
                     credit("Сценарий", role: "writer")
                 }.padding(.top, 3)
                 Spacer(minLength: 12)
-                ViewingActions(watch: watch)
+                ViewingActions(trailerURL: movie.videos?.trailers?.compactMap(\.destinationURL).first, watch: watch)
             }.padding(.top, 6).frame(maxWidth: .infinity, minHeight: 360, alignment: .leading)
         }
     }
