@@ -28,9 +28,10 @@ struct MovieDetailHeader: View {
                 Text(movie.metadata).font(.system(size: 12)).foregroundStyle(Palette.muted)
                     .lineSpacing(4).fixedSize(horizontal: false, vertical: true)
                 MovieRatingsView(movie: movie)
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: 15) {
                     credit("Режиссёр", role: "director")
                     credit("Продюсеры", role: "producer")
+                    credit("Сценарий", role: "writer")
                 }.padding(.top, 3)
                 Spacer(minLength: 12)
                 ViewingActions(watch: watch)
