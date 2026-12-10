@@ -57,7 +57,7 @@ struct MovieDetailView: View {
                                 Link(destination: url) { Label("Открыть на TMDb", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
                             }
                         }.padding(28)
-                    }.frame(maxWidth: .infinity)
+                    }.scrollIndicators(.hidden).frame(maxWidth: .infinity)
                     Rectangle().fill(Palette.line).frame(width: 1)
                     personalPanel(draft).frame(width: 330).background(Palette.sidebar)
                 }
@@ -198,12 +198,12 @@ struct MovieDetailView: View {
                     Text("Послевкусие").font(.system(size: 14, weight: .semibold))
                     Text("Пара слов, чтобы вспомнить ощущение.").font(.system(size: 10)).foregroundStyle(Palette.muted)
                     TextEditor(text: Binding(get: { self.draft?.notes ?? "" }, set: { self.draft?.notes = $0; dirty = true }))
-                        .font(.system(size: 12)).scrollContentBackground(.hidden).padding(8).frame(height: 100)
+                        .font(.system(size: 12)).scrollContentBackground(.hidden).scrollIndicators(.hidden).padding(8).frame(height: 100)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8)).accessibilityLabel("Личная заметка")
                 }
                 if status == .watched, let date = entry.watchedAt { Text("Просмотрен \(date.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "ru_RU"))))").font(.system(size: 10)).foregroundStyle(Palette.muted) }
             }.padding(24)
-        }
+        }.scrollIndicators(.hidden)
     }
     private func refreshDetails() async {
         loadingDetails = true
