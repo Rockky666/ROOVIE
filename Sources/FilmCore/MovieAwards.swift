@@ -79,6 +79,13 @@ public struct MovieAwardsSnapshot: Codable, Equatable, Sendable {
     }
     public var wins: Int { validItems.filter { $0.winning == true }.count }
     public var nominations: Int { validItems.filter { $0.winning == false }.count }
+    public static func cached(movieID: Int) -> MovieAwardsSnapshot? {
+        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("ROOVIE/Awards")
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        guard let data = try? Data(contentsOf: directory.appendingPathComponent("\(movieID).json")),
+              let snapshot = try? decoder.decode(Self.self, from: data), snapshot.movieID == movieID else { return nil }
+        return snapshot
+    }
     public var winningGroups: [MovieAwardGroup] {
         var winsOnly = self
         winsOnly.items = items.filter { $0.winning == true }

@@ -66,3 +66,9 @@ IMDb – IMDB_Logo_2016.svg (supplied artwork, inline SVG paths for AppKit)
 KinoPub – https://kinopub.my/favicon-96x96.png
 Kinopoisk – see PlatformLogos/SOURCES.txt
 Award artwork – see AwardImages/SOURCES.txt
+
+TMDb logo – official approved blue_short logo
+https://www.themoviedb.org/about/logos-attribution
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Watch provider availability data provided by JustWatch via TMDb.
+https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg

@@ -294,7 +294,7 @@ struct MovieCard: View {
                                 Text("Без оценки").font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.muted)
                                     .padding(.horizontal, 8).padding(.vertical, 6).background(.black.opacity(0.76), in: RoundedRectangle(cornerRadius: 6)).padding(9)
                             }
-                        } else if let rating = movie.rating?.kp, rating > 0 {
+                        } else if let rating = movie.publicScore, rating > 0 {
                             ratingBadge(rating, personal: false)
                         }
                     }
@@ -328,7 +328,7 @@ struct MovieCard: View {
         }.foregroundStyle(.white)
             .padding(.horizontal, 8).padding(.vertical, 5)
             .background(Palette.ratingBackground(rating), in: RoundedRectangle(cornerRadius: 6)).padding(9)
-            .help(personal ? "Моя оценка: \(rating.ratingText)" : "Рейтинг Кинопоиска: \(rating.ratingText)")
+            .help(personal ? "Моя оценка: \(rating.ratingText)" : "Рейтинг TMDb: \(rating.ratingText)")
     }
 }
 struct PosterView: View {

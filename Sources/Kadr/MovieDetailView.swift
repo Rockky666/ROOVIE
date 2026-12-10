@@ -10,15 +10,12 @@ struct MovieDetailView: View {
     @State private var status: WatchStatus?
     @State private var dirty = false
     @State private var showPlatforms = false
-    @State private var loadingSeasons = false
     @State private var showAdvanced = false
     @State private var showDiscard = false
     @State private var showDelete = false
     @State private var detailsError: String?
     @State private var loadingDetails = false
     @State private var awards: MovieAwardsSnapshot?
-    @State private var loadingAwards = false
-    @State private var awardsError: String?
     private var film: Movie { fullMovie ?? movie }
     var body: some View {
         VStack(spacing: 0) {
@@ -49,13 +46,16 @@ struct MovieDetailView: View {
                                 }
                                 Text(film.summary).font(.system(size: 13)).lineSpacing(6).foregroundStyle(Palette.text.opacity(0.8)).textSelection(.enabled)
                             }
-                            MovieAwardsView(snapshot: awards, isLoading: loadingAwards, error: awardsError,
-                                retry: { Task { await refreshAwards(force: true) } },
-                                loadMore: { Task { await loadMoreAwards() } })
+                            if awards != nil {
+                                MovieAwardsView(snapshot: awards, isLoading: false, error: nil, retry: {}, loadMore: {})
+                                Text("Сохранённые награды. TMDb не предоставляет обновления этого раздела.").font(.system(size: 10)).foregroundStyle(Palette.muted)
+                            }
                             MovieInformationView(movie: film)
                             if loadingDetails { HStack(spacing: 8) { DotSpinner(size: 16); Text("Загружаем детали…").font(.system(size: 11)).foregroundStyle(Palette.muted) } }
                             if let detailsError { Text("Подробности недоступны: \(detailsError)").font(.system(size: 11)).foregroundStyle(Palette.muted) }
-                            Link(destination: URL(string: "https://www.kinopoisk.ru/film/\(movie.id)/")!) { Label("Открыть на Кинопоиске", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
+                            if let url = film.tmdbURL {
+                                Link(destination: url) { Label("Открыть на TMDb", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
+                            }
                         }.padding(28)
                     }.frame(maxWidth: .infinity)
                     Rectangle().fill(Palette.line).frame(width: 1)
@@ -84,9 +84,8 @@ struct MovieDetailView: View {
                 if let cached = entry?.movie { fullMovie = cached }
                 awards = entry?.movie.awardsSnapshot
                 if awards?.movieID != movie.id { awards = nil }
-                async let details: Void = refreshDetails()
-                async let awardsLoad: Void = refreshAwards()
-                _ = await (details, awardsLoad)
+                if awards == nil { awards = MovieAwardsSnapshot.cached(movieID: movie.id) }
+                await refreshDetails()
             }
             .sheet(isPresented: $showPlatforms) {
                 WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil) {
@@ -127,7 +126,7 @@ struct MovieDetailView: View {
                 }
                 Rectangle().fill(Palette.line).frame(height: 1)
                 if film.supportsEpisodes || entry.episodeProgress != nil {
-                    EpisodeTracker(seasons: film.seasons, loading: loadingDetails || loadingSeasons,
+                    EpisodeTracker(seasons: film.seasons, loading: loadingDetails,
                         progress: Binding(get: { self.draft?.episodeProgress }, set: { mark in
                             self.draft?.episodeProgress = mark
                             if mark != nil && status == nil { status = .watchlist }
@@ -221,40 +220,6 @@ struct MovieDetailView: View {
             if !Task.isCancelled { detailsError = AppModel.message(error) }
         }
         loadingDetails = false
-        guard !Task.isCancelled, film.supportsEpisodes,
-              film.seasons.isEmpty || film.seasons.contains(where: { $0.count == nil }) else { return }
-        loadingSeasons = true
-        defer { loadingSeasons = false }
-        if let seasons = try? await model.seasons(for: movie.id), !Task.isCancelled, !seasons.isEmpty {
-            var updated = film
-            updated.seasonsInfo = Season.normalized((film.seasonsInfo ?? []) + seasons).map {
-                SeasonInfo(number: $0.id, episodesCount: $0.count)
-            }
-            fullMovie = updated
-        }
-    }
-    private func refreshAwards(force: Bool = false) async {
-        guard !loadingAwards else { return }
-        loadingAwards = true; awardsError = nil
-        if awards == nil, let cached = await model.cachedAwards(for: movie.id) { awards = cached }
-        do {
-            let updated = try await model.awards(for: movie.id, force: force)
-            try Task.checkCancellation()
-            if updated.items.isEmpty, let items = film.awards, !items.isEmpty {
-                awards = MovieAwardsSnapshot(movieID: movie.id, items: items, fetchedAt: .distantPast, fromMovieCard: true)
-            } else { awards = updated }
-        } catch { if !Task.isCancelled { awardsError = "Не удалось обновить награды. \(AppModel.message(error))" } }
-        loadingAwards = false
-    }
-    private func loadMoreAwards() async {
-        guard !loadingAwards, let snapshot = awards, snapshot.hasNext else { return }
-        loadingAwards = true; awardsError = nil
-        do {
-            let updated = try await model.moreAwards(snapshot)
-            try Task.checkCancellation()
-            awards = updated
-        } catch { if !Task.isCancelled { awardsError = "Не удалось загрузить следующую страницу. \(AppModel.message(error))" } }
-        loadingAwards = false
     }
     private func requestClose() { if dirty { showDiscard = true } else { dismiss() } }
     private func save() {

@@ -4,7 +4,7 @@ import Security
 import UniformTypeIdentifiers
 
 enum Keychain {
-    private static let service = "dev.kadr.poiskkino"
+    private static let service = "dev.roovie.tmdb"
     static func read() -> String {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service, kSecAttrAccount as String: "api-key",
@@ -54,7 +54,6 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published var mediaFilter: MediaFilter { didSet { preferences.set(mediaFilter.rawValue, forKey: "collectionMediaFilter") } }
     @Published private(set) var coverWidth: Double
     @Published var key: String
-    @Published var europe: Bool
     @Published private(set) var customMarathons = MarathonDocument()
     @Published private(set) var franchiseMarathons: [MovieMarathon] = []
     @Published var marathonDraft: MovieMarathon?
@@ -77,7 +76,6 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         mediaFilter = MediaFilter(rawValue: preferences.string(forKey: "collectionMediaFilter") ?? "") ?? .all
         coverWidth = PosterSizing.clamped(preferences.object(forKey: "posterWidth") as? Double ?? PosterSizing.standard)
         key = apiKey ?? Keychain.read()
-        europe = preferences.bool(forKey: "europeAPI")
         do { document = try repository.load() }
         catch {
             canWrite = false
@@ -152,7 +150,8 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         catch { self.error = "Не удалось сохранить подборку: \(error.localizedDescription)"; return false }
     }
     func searchMarathonMovies(_ query: String, page: Int = 1) async throws -> SearchResponse {
-        try await api.search(query, page: page, key: key, europe: europe)
+        let response = try await api.search(query, page: page, key: key)
+        return SearchResponse(docs: linked(response.docs), total: response.total, pages: response.pages)
     }
     func toggleMarathonWatched(_ movie: Movie) {
         var value = entry(for: movie.id) ?? LibraryEntry(movie: movie, status: .watchlist, criteria: document.defaultCriteria.map { Criterion(name: $0) })
@@ -177,10 +176,10 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
             do {
                 try await Task.sleep(for: .milliseconds(400))
                 guard let self else { return }
-                let response = try await self.api.search(text, key: self.key, europe: self.europe)
+                let response = try await self.api.search(text, key: self.key)
                 try Task.checkCancellation()
                 guard self.generation == token else { return }
-                self.results = response.docs; self.pages = min(response.pages ?? 1, 10); self.searching = false
+                self.results = self.linked(response.docs); self.pages = min(response.pages ?? 1, 10); self.searching = false
             } catch is CancellationError {} catch {
                 guard let self, self.generation == token, !Task.isCancelled else { return }
                 self.searchError = Self.message(error); self.searching = false
@@ -193,33 +192,35 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         let token = generation; let text = query; let next = page + 1
         defer { loadingMore = false }
         do {
-            let response = try await api.search(text, page: next, key: key, europe: europe)
+            let response = try await api.search(text, page: next, key: key)
             guard token == generation else { return }
             let ids = Set(results.map(\.id))
-            results += response.docs.filter { !ids.contains($0.id) }; page = next
+            results += linked(response.docs).filter { !ids.contains($0.id) }; page = next
         } catch { if token == generation { searchError = Self.message(error) } }
     }
     func loadDiscover(force: Bool = false) async {
         guard !didLoadDiscover || force else { return }
         didLoadDiscover = true; searching = true; searchError = nil
         do {
-            let response = try await api.discover(key: key, europe: europe)
-            discoveries = response.docs
+            let response = try await api.discover(key: key)
+            discoveries = linked(response.docs)
         } catch { if !hasQuery { searchError = Self.message(error) } }
         if !hasQuery { searching = false }
     }
-    func seasons(for id: Int) async throws -> [SeasonInfo] {
-        try await api.seasons(movieID: id, key: key, europe: europe)
-    }
     func details(for movie: Movie) async throws -> Movie {
-        try await api.movie(id: movie.id, key: key, europe: europe)
+        try await api.details(for: movie, key: key)
     }
-    func cachedAwards(for movieID: Int) async -> MovieAwardsSnapshot? { await api.cachedAwards(movieID: movieID) }
-    func awards(for movieID: Int, force: Bool = false) async throws -> MovieAwardsSnapshot {
-        try await api.awards(movieID: movieID, force: force, key: key, europe: europe)
-    }
-    func moreAwards(_ snapshot: MovieAwardsSnapshot) async throws -> MovieAwardsSnapshot {
-        try await api.moreAwards(snapshot, key: key, europe: europe)
+    private func linked(_ movies: [Movie]) -> [Movie] {
+        let pool = Array(Dictionary((entries.map(\.movie) + franchiseMarathons.flatMap(\.movies) + customMarathons.marathons.flatMap(\.movies)).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values)
+        return movies.map { item in
+            let matches = pool.filter { old in
+                if let id = old.tmdbID { return id == item.tmdbID && old.tmdbMediaType == item.tmdbMediaType }
+                return old.matchesLegacy(item)
+            }
+            guard matches.count == 1, let old = matches.first else { return item }
+            var mapped = item; mapped.id = old.id
+            return mapped
+        }
     }
     @discardableResult func save(_ entry: LibraryEntry) -> Bool {
         var next = document
@@ -243,10 +244,9 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         do { try repository.save(next); document = next; return true }
         catch { self.error = "Не удалось сохранить коллекцию: \(error.localizedDescription)"; return false }
     }
-    func saveSettings(key value: String, europe useEurope: Bool) -> Bool {
+    func saveSettings(key value: String) -> Bool {
         do {
             try Keychain.save(value); key = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            europe = useEurope; preferences.set(useEurope, forKey: "europeAPI")
             searchTask?.cancel(); didLoadDiscover = false
             Task { await loadDiscover(force: true); if hasQuery { queryChanged() } }
             return true
@@ -271,7 +271,7 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     static func message(_ error: Error) -> String {
         if let urlError = error as? URLError {
             if urlError.code == .notConnectedToInternet || urlError.code == .networkConnectionLost { return "Нет подключения к интернету. Ваша коллекция по-прежнему доступна." }
-            if urlError.code == .timedOut { return "ПоискКино не ответил вовремя. Попробуйте ещё раз." }
+            if urlError.code == .timedOut { return "TMDb не ответил вовремя. Попробуйте ещё раз." }
         }
         return error.localizedDescription
     }

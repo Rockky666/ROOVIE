@@ -17,8 +17,6 @@ struct MovieAwardsView: View {
                 Text("Награды").font(.system(size: 18, weight: .semibold))
                 Spacer()
                 if isLoading { DotSpinner(size: 16) }
-                Button(action: retry) { Image(systemName: "arrow.clockwise").font(.system(size: 12)) }
-                    .buttonStyle(.plain).foregroundStyle(Palette.muted).disabled(isLoading).help("Обновить награды")
                 if awards.count > 3 {
                     let index = awards.firstIndex { $0.id == position } ?? 0
                     arrow("chevron.left", "Предыдущая награда", disabled: index == 0) {
@@ -60,9 +58,6 @@ struct MovieAwardsView: View {
                 Text("Загружаем награды…").font(.system(size: 12)).foregroundStyle(Palette.muted)
             } else if error == nil {
                 Text("Нет данных о победах.").font(.system(size: 12)).foregroundStyle(Palette.muted)
-            }
-            if snapshot?.hasNext == true {
-                Button("Показать ещё награды", action: loadMore).buttonStyle(AccentButton(secondary: true)).disabled(isLoading)
             }
             if snapshot?.fromMovieCard == true {
                 Text("Сведения из карточки фильма. Полный список пока недоступен.").font(.system(size: 10)).foregroundStyle(Palette.muted)

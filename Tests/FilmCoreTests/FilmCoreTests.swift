@@ -124,20 +124,7 @@ final class FilmCoreTests: XCTestCase {
         XCTAssertEqual(movie.year, 2014)
     }
     func testMissingKeyHasActionableError() async {
-        do { _ = try await MovieAPI().search("Фильм", key: " ", europe: false); XCTFail("Expected missing key") }
+        do { _ = try await MovieAPI().search("Фильм", key: " "); XCTFail("Expected missing key") }
         catch { XCTAssertTrue(error.localizedDescription.contains("API-ключ")) }
-    }
-    func testLiveSearchAndDetails() async throws {
-        guard let key = ProcessInfo.processInfo.environment["KADR_TEST_API_KEY"], !key.isEmpty else { throw XCTSkip("Set KADR_TEST_API_KEY for the live API check") }
-        let api = MovieAPI()
-        let response = try await api.search("Интерстеллар", key: key, europe: false)
-        let movie = try XCTUnwrap(response.docs.first { $0.id == 258687 })
-        XCTAssertEqual(movie.year, 2014)
-        let detail = try await api.movie(id: movie.id, key: key, europe: false)
-        XCTAssertEqual(detail.id, movie.id)
-        XCTAssertFalse(detail.persons?.isEmpty ?? true)
-        let discover = try await api.discover(key: key, europe: false)
-        XCTAssertFalse(discover.docs.isEmpty)
-        XCTAssertTrue(discover.docs.allSatisfy { $0.isSeries != true })
     }
 }

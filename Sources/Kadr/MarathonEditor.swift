@@ -106,10 +106,10 @@ struct MarathonEditor: View {
             }
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
-                TextField(online ? "Название фильма в ПоискКино" : "В коллекции и франшизах", text: $query).textFieldStyle(.plain)
+                TextField(online ? "Название фильма в TMDb" : "В коллекции и франшизах", text: $query).textFieldStyle(.plain)
             }.font(.system(size: 12)).padding(12).background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
             if online && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text("Введите название для поиска в каталоге ПоискКино.").font(.system(size: 12)).foregroundStyle(Palette.muted)
+                Text("Введите название для поиска в каталоге TMDb.").font(.system(size: 12)).foregroundStyle(Palette.muted)
             }
             if searching { DotSpinner(size: 24).frame(maxWidth: .infinity) }
             if let searchError {

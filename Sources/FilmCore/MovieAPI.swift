@@ -1,119 +1,64 @@
 import Foundation
 
 public enum APIError: LocalizedError {
-    case missingKey, unauthorized, limit, server(Int), malformed
+    case missingKey, unauthorized, limit, server(Int), malformed, ambiguousMatch
     public var errorDescription: String? {
         switch self {
-        case .missingKey: return "Добавьте API-ключ ПоискКино в настройках приложения."
-        case .unauthorized: return "API-ключ не принят. Проверьте его в настройках."
-        case .limit: return "Лимит запросов ПоискКино исчерпан. Попробуйте позже. Ваша коллекция доступна без интернета."
-        case .server(let code): return "ПоискКино временно недоступен (\(code)). Попробуйте ещё раз."
-        case .malformed: return "Не удалось прочитать ответ ПоискКино. Попробуйте ещё раз."
+        case .missingKey: return "Добавьте API-ключ или Read Access Token TMDb в настройках приложения."
+        case .unauthorized: return "Ключ TMDb не принят. Проверьте его в настройках."
+        case .limit: return "Лимит запросов TMDb исчерпан. Попробуйте позже."
+        case .server(let code): return "TMDb временно недоступен (\(code))."
+        case .malformed: return "Не удалось прочитать ответ TMDb."
+        case .ambiguousMatch: return "Не удалось однозначно сопоставить сохранённую карточку с TMDb. Сохранённые данные доступны без обновления."
         }
     }
 }
 public actor MovieAPI {
     private let session: URLSession
-    private let awardsDirectory: URL
-    private var awardsMemory: [Int: MovieAwardsSnapshot] = [:]
-    private var awardsInFlight: [Int: Task<MovieAwardsSnapshot, Error>] = [:]
-    public init(session: URLSession = .shared, awardsDirectory: URL? = nil) {
-        self.session = session
-        self.awardsDirectory = awardsDirectory ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("ROOVIE/Awards", isDirectory: true)
+    private var resolved: [Int: Movie] = [:]
+    public init(session: URLSession = .shared) { self.session = session }
+
+    public func search(_ query: String, page: Int = 1, key: String) async throws -> SearchResponse {
+        let result: TMDbPage = try await request("search/multi", items: [.init(name: "query", value: query), .init(name: "page", value: String(page)), .init(name: "include_adult", value: "false")], key: key)
+        return SearchResponse(docs: result.results.compactMap { $0.movie() }, total: result.total_results, pages: result.total_pages)
     }
-    public func search(_ query: String, page: Int = 1, key: String, europe: Bool) async throws -> SearchResponse {
-        try await request("movie/search", items: [URLQueryItem(name: "query", value: query), .init(name: "page", value: String(page)), .init(name: "limit", value: "20")], key: key, europe: europe)
+    public func discover(key: String) async throws -> SearchResponse {
+        let result: TMDbPage = try await request("movie/popular", items: [], key: key)
+        return SearchResponse(docs: result.results.compactMap { $0.movie(as: .movie) }, total: result.total_results, pages: result.total_pages)
     }
-    public func discover(key: String, europe: Bool) async throws -> SearchResponse {
-        try await request("movie", items: [.init(name: "limit", value: "12"), .init(name: "type", value: "movie"), .init(name: "rating.kp", value: "8-10"), .init(name: "votes.kp", value: "100000-99999999"), .init(name: "sortField", value: "rating.kp"), .init(name: "sortType", value: "-1")], key: key, europe: europe)
-    }
-    public func movie(id: Int, key: String, europe: Bool) async throws -> Movie {
-        try await request("movie/\(id)", items: [], key: key, europe: europe)
-    }
-    public func seasons(movieID: Int, key: String, europe: Bool) async throws -> [SeasonInfo] {
-        var items: [URLQueryItem] = [
-            .init(name: "movieId", value: String(movieID)), .init(name: "limit", value: "100"),
-            .init(name: "sortField", value: "number"), .init(name: "sortType", value: "1")
-        ]
-        var seen = Set<String>()
-        var result = [SeasonInfo]()
-        while true {
-            try Task.checkCancellation()
-            let page: SeasonPage = try await request("season", items: items, key: key, europe: europe)
-            result += page.docs.filter { $0.movieId == movieID }.map(\.summary)
-            guard page.hasNext else { break }
-            guard let cursor = page.next, !cursor.isEmpty, seen.insert(cursor).inserted else { throw APIError.malformed }
-            items.removeAll { $0.name == "next" }
-            items.append(.init(name: "next", value: cursor))
+    public func details(for source: Movie, key: String) async throws -> Movie {
+        var match = resolved[source.id] ?? source
+        if match.tmdbID == nil {
+            let response = try await search(source.title, key: key)
+            let candidates = response.docs.filter { $0.matchesLegacy(source) }
+            guard candidates.count == 1, let first = candidates.first else { throw APIError.ambiguousMatch }
+            match = first
         }
-        return Season.normalized(result).map { SeasonInfo(number: $0.id, episodesCount: $0.count) }
+        guard let id = match.tmdbID, id > 0, let kind = match.tmdbMediaType else { throw APIError.malformed }
+        let data: TMDbTitle = try await request("\(kind.rawValue)/\(id)", items: [.init(name: "append_to_response", value: "credits,external_ids,videos,watch/providers," + (kind == .movie ? "release_dates" : "content_ratings"))], key: key)
+        guard var movie = data.movie(as: kind), movie.tmdbID == id else { throw APIError.malformed }
+        movie.id = source.id
+        movie.awards = source.awards; movie.awardsSnapshot = source.awardsSnapshot
+        resolved[source.id] = movie
+        return movie
     }
-    public func cachedAwards(movieID: Int) -> MovieAwardsSnapshot? {
-        if let snapshot = awardsMemory[movieID] { return snapshot }
-        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: awardsDirectory.appendingPathComponent("\(movieID).json")),
-              let snapshot = try? decoder.decode(MovieAwardsSnapshot.self, from: data), snapshot.movieID == movieID else { return nil }
-        awardsMemory[movieID] = snapshot
-        return snapshot
-    }
-    public func awards(movieID: Int, force: Bool = false, key: String, europe: Bool) async throws -> MovieAwardsSnapshot {
-        if !force, let cached = cachedAwards(movieID: movieID), !cached.fromMovieCard,
-           (0..<(7 * 86_400)).contains(Date().timeIntervalSince(cached.fetchedAt)) { return cached }
-        if let pending = awardsInFlight[movieID] { return try await pending.value }
-        let task = Task {
-            let page: MovieAwardsPage = try await request("movie/awards", items: [
-                .init(name: "movieId", value: String(movieID)), .init(name: "limit", value: "250"),
-                .init(name: "sortField", value: "nomination.award.year"), .init(name: "sortType", value: "-1")
-            ], key: key, europe: europe)
-            guard !page.hasNext || page.next != nil else { throw APIError.malformed }
-            let snapshot = MovieAwardsSnapshot(movieID: movieID, items: page.docs.filter { $0.movieID == nil || $0.movieID == movieID }, next: page.next, hasNext: page.hasNext)
-            storeAwards(snapshot)
-            return snapshot
-        }
-        awardsInFlight[movieID] = task
-        defer { awardsInFlight[movieID] = nil }
-        return try await task.value
-    }
-    public func moreAwards(_ snapshot: MovieAwardsSnapshot, key: String, europe: Bool) async throws -> MovieAwardsSnapshot {
-        guard snapshot.hasNext, let cursor = snapshot.next else { return snapshot }
-        let page: MovieAwardsPage = try await request("movie/awards", items: [
-            .init(name: "movieId", value: String(snapshot.movieID)), .init(name: "limit", value: "250"),
-            .init(name: "next", value: cursor), .init(name: "sortField", value: "nomination.award.year"), .init(name: "sortType", value: "-1")
-        ], key: key, europe: europe)
-        guard !page.hasNext || (page.next != nil && page.next != cursor) else { throw APIError.malformed }
-        var known = Set(snapshot.items.map(\.id))
-        var updated = snapshot
-        updated.items += page.docs.filter { ($0.movieID == nil || $0.movieID == snapshot.movieID) && known.insert($0.id).inserted }
-        updated.next = page.next; updated.hasNext = page.hasNext
-        storeAwards(updated)
-        return updated
-    }
-    private func storeAwards(_ snapshot: MovieAwardsSnapshot) {
-        awardsMemory[snapshot.movieID] = snapshot
-        let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(snapshot) else { return }
-        do {
-            try FileManager.default.createDirectory(at: awardsDirectory, withIntermediateDirectories: true)
-            try data.write(to: awardsDirectory.appendingPathComponent("\(snapshot.movieID).json"), options: .atomic)
-            let files = try FileManager.default.contentsOfDirectory(at: awardsDirectory, includingPropertiesForKeys: [.contentModificationDateKey]).filter { $0.pathExtension == "json" }
-            if files.count > 500 {
-                let oldest = files.sorted { ((try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) < ((try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
-                for file in oldest.prefix(files.count - 500) { try? FileManager.default.removeItem(at: file) }
-            }
-        } catch { /* A cache write failure must not hide awards already fetched. */ }
-    }
-    private func request<T: Decodable>(_ path: String, items: [URLQueryItem], key: String, europe: Bool) async throws -> T {
-        guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw APIError.missingKey }
-        var url = URLComponents(string: "https://\(europe ? "eu-api" : "api").poiskkino.dev/v1.5/\(path)")!
-        if !items.isEmpty { url.queryItems = items }
+    private func request<T: Decodable>(_ path: String, items: [URLQueryItem], key: String) async throws -> T {
+        let credential = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !credential.isEmpty else { throw APIError.missingKey }
+        var url = URLComponents(string: "https://api.themoviedb.org/3/\(path)")!
+        var query = items + [.init(name: "language", value: "ru-RU")]
+        let v3 = credential.count == 32 && credential.allSatisfy(\.isHexDigit)
+        if v3 { query.append(.init(name: "api_key", value: credential)) }
+        url.queryItems = query
         var request = URLRequest(url: url.url!); request.timeoutInterval = 25
-        request.setValue(key, forHTTPHeaderField: "X-API-KEY")
+        if !v3 { request.setValue("Bearer \(credential)", forHTTPHeaderField: "Authorization") }
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.malformed }
         switch http.statusCode {
         case 200..<300: break
-        case 401: throw APIError.unauthorized
-        case 403, 429: throw APIError.limit
+        case 401, 403: throw APIError.unauthorized
+        case 429: throw APIError.limit
         default: throw APIError.server(http.statusCode)
         }
         do { return try JSONDecoder().decode(T.self, from: data) }

@@ -1,7 +1,12 @@
 import Foundation
 
 public struct Movie: Codable, Identifiable, Equatable, Sendable {
-    public let id: Int
+    public var id: Int
+    public var tmdbID: Int?
+    public var tmdbMediaType: TMDbMediaType?
+    public var tmdbRating: Double?
+    public var tmdbVotes: Int?
+    public var imdbID: String?
     public var name: String?
     public var alternativeName: String?
     public var year: Int?
@@ -57,6 +62,7 @@ public struct Person: Codable, Equatable, Sendable {
     public var displayName: String { [name, enName].compactMap { $0 }.first { !$0.isEmpty } ?? "Имя не указано" }
 }
 public struct SearchResponse: Decodable, Sendable {
+    public init(docs: [Movie], total: Int?, pages: Int?) { self.docs = docs; self.total = total; self.pages = pages }
     public var docs: [Movie]
     public var total: Int?
     public var pages: Int?

@@ -5,31 +5,29 @@ struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) var dismiss
     @State private var key = ""
-    @State private var europe = false
     @State private var testing = false
     @State private var testMessage: String?
     @State private var testSuccess = false
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 2.3.1").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
+            HStack { Text("Настройки").font(.system(size: 29, weight: .medium)); Spacer(); Text("ROOVIE 3.0.0").font(.system(size: 9, weight: .semibold)).tracking(2).foregroundStyle(Palette.muted) }
             VStack(alignment: .leading, spacing: 14) {
-                Label("ПоискКино API", systemImage: "key.horizontal").font(.system(size: 15, weight: .semibold))
+                Label("TMDb API", systemImage: "key.horizontal").font(.system(size: 15, weight: .semibold))
                 Text("Ключ нужен для поиска и загрузки информации о фильмах. Он хранится в Связке ключей macOS.").font(.system(size: 12)).foregroundStyle(Palette.muted).lineSpacing(4)
-                SecureField("API-ключ", text: $key).textFieldStyle(.plain).padding(13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 9)).accessibilityLabel("API-ключ ПоискКино")
-                Toggle("Использовать европейский сервер", isOn: $europe).font(.system(size: 12)).toggleStyle(.switch).controlSize(.small)
+                SecureField("API-ключ или Read Access Token", text: $key).textFieldStyle(.plain).padding(13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 9)).accessibilityLabel("API-ключ или Read Access Token TMDb")
                 HStack {
                     Button {
                         testing = true; testMessage = nil
                         Task {
                             do {
-                                _ = try await MovieAPI().search("Интерстеллар", key: key.trimmingCharacters(in: .whitespacesAndNewlines), europe: europe)
+                                _ = try await MovieAPI().search("Интерстеллар", key: key.trimmingCharacters(in: .whitespacesAndNewlines))
                                 testSuccess = true; testMessage = "Подключение работает"
                             } catch { testSuccess = false; testMessage = AppModel.message(error) }
                             testing = false
                         }
                     } label: { HStack { if testing { DotSpinner(size: 16) }; Text("Проверить подключение") } }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.accent).disabled(testing || key.isEmpty)
                     Spacer()
-                    Link("Получить ключ ↗", destination: URL(string: "https://poiskkino.dev/")!).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                    Link("Получить ключ ↗", destination: URL(string: "https://www.themoviedb.org/settings/api")!).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 }
                 if let testMessage { Text(testMessage).font(.system(size: 11)).foregroundStyle(testSuccess ? .green : .orange).fixedSize(horizontal: false, vertical: true) }
             }
@@ -47,12 +45,15 @@ struct SettingsView: View {
             }
             Spacer(minLength: 0)
             HStack {
-                Text("Данные о фильмах · ПоискКино").font(.system(size: 10)).foregroundStyle(Palette.muted)
+                VStack(alignment: .leading, spacing: 5) {
+                    BrandLogo(name: "tmdb").frame(width: 65, height: 14)
+                    Text("This product uses the TMDB API but is not endorsed or certified by TMDB.").fixedSize(horizontal: false, vertical: true)
+                }.frame(maxWidth: 280, alignment: .leading).font(.system(size: 10)).foregroundStyle(Palette.muted)
                 Spacer()
                 Button("Отмена") { dismiss() }.buttonStyle(AccentButton(secondary: true))
-                Button("Сохранить") { if model.saveSettings(key: key, europe: europe) { dismiss() } }.buttonStyle(AccentButton()).keyboardShortcut(.defaultAction)
+                Button("Сохранить") { if model.saveSettings(key: key) { dismiss() } }.buttonStyle(AccentButton()).keyboardShortcut(.defaultAction)
             }
-        }.padding(30).frame(width: 600, height: 600).background(Palette.background).foregroundStyle(Palette.text)
-            .onAppear { key = model.key; europe = model.europe }
+        }.padding(30).frame(width: 600, height: 650).background(Palette.background).foregroundStyle(Palette.text)
+            .onAppear { key = model.key }
     }
 }

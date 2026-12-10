@@ -21,7 +21,7 @@ public struct WatchPlatform: Codable, Equatable, Identifiable, Sendable {
     public init(name: String? = nil, url: String? = nil, logo: ImageLinks? = nil) {
         self.name = name; self.url = url; self.logo = logo
     }
-    public var id: String { destinationURL?.absoluteString ?? url ?? displayName }
+    public var id: String { displayName + "|" + (destinationURL?.absoluteString ?? url ?? "") }
     public var destinationURL: URL? { Self.webURL(url) }
     public var logoURL: URL? { Self.webURL(logo?.url ?? logo?.previewUrl) }
     public var displayName: String {

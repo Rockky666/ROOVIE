@@ -7,7 +7,7 @@ struct MovieInformationView: View {
     private let columns = [GridItem(.adaptive(minimum: 165), spacing: 12, alignment: .top)]
     private var actors: [Person] { movie.persons?.filter { $0.enProfession == "actor" && $0.displayName != "Имя не указано" } ?? [] }
     private var rows: [(String, String)] {
-        var values: [(String, String?)] = [
+        let values: [(String, String?)] = [
             ("Жанры", movie.genres?.map(\.name).joined(separator: ", ")),
             ("Страны", movie.countries?.map(\.name).joined(separator: ", ")),
             ("Продолжительность", movie.movieLength.flatMap { $0 > 0 ? "\($0) мин" : nil }),
@@ -21,7 +21,6 @@ struct MovieInformationView: View {
             ("Сборы в США", movie.fees?.usa?.formatted),
             ("Сборы в России", movie.fees?.russia?.formatted)
         ]
-        if let position = movie.top250, position > 0 { values.append(("Топ-250 Кинопоиска", "№ \(position)")) }
         return values.compactMap { label, value in
             guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
             return (label, value)

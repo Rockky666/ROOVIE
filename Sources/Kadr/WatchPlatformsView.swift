@@ -1,10 +1,10 @@
 import SwiftUI
 import FilmCore
 
-private struct BrandLogo: View {
+struct BrandLogo: View {
     let name: String
     var body: some View {
-        if let url = Bundle.module.url(forResource: name, withExtension: name == "imdb" ? "svg" : "png", subdirectory: "BrandLogos"),
+        if let url = Bundle.module.url(forResource: name, withExtension: ["imdb", "tmdb"].contains(name) ? "svg" : "png", subdirectory: "BrandLogos"),
            let image = NSImage(contentsOf: url) {
             Image(nsImage: image).renderingMode(.original).resizable().scaledToFit().accessibilityHidden(true)
         }
@@ -19,18 +19,13 @@ struct MovieViewingControls: View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading, spacing: 13) {
                 HStack(spacing: 8) {
-                    let hasKP = (movie.rating?.kp ?? 0) > 0
-                    if let kp = movie.rating?.kp, hasKP {
-                        PublicScore(brand: "kinopoisk", score: kp)
-                    }
-                    if let imdb = movie.rating?.imdb, imdb > 0 {
-                        PublicScore(brand: "imdb", score: imdb)
-                            .padding(.leading, hasKP ? 10 : 0)
+                    if let rating = movie.tmdbRating, rating > 0 {
+                        PublicScore(brand: "tmdb", score: rating)
                     }
                     if let age = movie.ageRating { Pill(text: "\(age)+") }
                 }
-                if let votes = movie.votes?.kp, votes > 0 {
-                    Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на Кинопоиске")
+                if let votes = movie.tmdbVotes, votes > 0 {
+                    Text("\(votes.formatted(.number.locale(Locale(identifier: "ru_RU")))) оценок на TMDb")
                         .font(.system(size: 10)).foregroundStyle(Palette.muted)
                 }
             }
@@ -44,16 +39,10 @@ private struct PublicScore: View {
     let score: Double
     var body: some View {
         HStack(spacing: 7) {
-            if brand == "imdb" {
-                BrandLogo(name: brand).frame(width: 44, height: 22)
-            } else {
-                BrandLogo(name: brand).frame(width: 26, height: 26)
-                    .background(.black, in: RoundedRectangle(cornerRadius: 5))
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-            }
+            BrandLogo(name: "tmdb").frame(width: 60, height: 22)
             Text(score.ratingText).font(.system(size: 14, weight: .semibold)).monospacedDigit()
         }.accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(brand == "imdb" ? "IMDb" : "Кинопоиск") \(score.ratingText)")
+            .accessibilityLabel("TMDb \(score.ratingText)")
     }
 }
 
@@ -130,7 +119,7 @@ struct WatchPlatformsView: View {
                     Button("Повторить", action: retry).buttonStyle(.plain).foregroundStyle(Palette.accent)
                 }.font(.system(size: 12))
             }
-            Text("Ссылки откроются в браузере. Доступность зависит от региона и подписки.")
+            Text("Площадки для России · TMDb / JustWatch. Ссылки площадок открывают страницу доступности TMDb. KinoPub открывает поиск в браузере.")
                 .font(.system(size: 11)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }.padding(24).frame(width: 412).background(Palette.background).foregroundStyle(Palette.text)
     }

@@ -43,21 +43,3 @@ extension Movie {
     public var seasons: [Season] { Season.normalized(seasonsInfo ?? []) }
     public var supportsEpisodes: Bool { mediaKind == .series || mediaKind == .anime || !seasons.isEmpty }
 }
-
-struct SeasonPage: Decodable {
-    struct Record: Decodable {
-        struct Episode: Decodable { let number: Int? }
-        let movieId: Int
-        let number: Int?
-        let episodesCount: Int?
-        let episodes: [Episode]?
-
-        var summary: SeasonInfo {
-            let known = Set((episodes ?? []).compactMap(\.number)).count
-            return SeasonInfo(number: number, episodesCount: (episodesCount ?? 0) > 0 ? episodesCount : (known > 0 ? known : nil))
-        }
-    }
-    let docs: [Record]
-    let hasNext: Bool
-    let next: String?
-}

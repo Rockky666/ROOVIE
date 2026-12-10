@@ -61,38 +61,4 @@ final class ViewingTests: XCTestCase {
         XCTAssertNil(try repo.load().entries.first?.episodeProgress)
     }
 
-    func testSeasonCursorAndEpisodeFallback() async throws {
-        let config = URLSessionConfiguration.ephemeral
-        config.protocolClasses = [SeasonProtocol.self]
-        let session = URLSession(configuration: config)
-        defer { session.invalidateAndCancel() }
-        let api = MovieAPI(session: session)
-        let result = try await api.seasons(movieID: 42, key: "test", europe: false)
-        XCTAssertEqual(result, [.init(number: 1, episodesCount: 2), .init(number: 2, episodesCount: 6)])
-        do {
-            _ = try await api.seasons(movieID: 43, key: "test", europe: false)
-            XCTFail("Repeated cursor must terminate")
-        } catch APIError.malformed {}
-    }
-}
-
-private final class SeasonProtocol: URLProtocol {
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func startLoading() {
-        let url = request.url!
-        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!
-        let id = query.first { $0.name == "movieId" }?.value
-        XCTAssertEqual(url.path, "/v1.5/season")
-        let page: String
-        if id == "42" && query.contains(.init(name: "next", value: "next=/")) {
-            page = #"{"docs":[{"movieId":42,"number":2,"episodesCount":6},{"movieId":42,"number":1}],"hasNext":false}"#
-        } else {
-            page = #"{"docs":[{"movieId":99,"number":7},{"movieId":42,"number":1,"episodes":[{"number":1},{"number":2},{"number":2}]}],"hasNext":true,"next":"next=/"}"#
-        }
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(page.utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-    override func stopLoading() {}
 }
