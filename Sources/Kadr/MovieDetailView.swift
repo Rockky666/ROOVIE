@@ -30,7 +30,7 @@ struct MovieDetailView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
                             HStack(alignment: .top, spacing: 24) {
-                                PosterView(url: film.posterURL, title: film.title).frame(width: 174, height: 261).clipShape(RoundedRectangle(cornerRadius: 10))
+                                PosterView(url: film.posterURL, title: film.title).frame(width: 240, height: 360).clipShape(RoundedRectangle(cornerRadius: 10))
                                 VStack(alignment: .leading, spacing: 13) {
                                     if let year = film.year { Text("\(String(year))\(" · " + (film.mediaKind == .movie ? "ФИЛЬМ" : film.mediaKind == .series ? "СЕРИАЛ" : film.mediaKind == .anime ? "АНИМЕ" : "МУЛЬТФИЛЬМ"))").font(.system(size: 9, weight: .semibold)).tracking(1.5).foregroundStyle(Palette.accent) }
                                     Text(film.title).font(.system(size: 30, weight: .medium)).fixedSize(horizontal: false, vertical: true)
@@ -72,7 +72,7 @@ struct MovieDetailView: View {
                 Button("Сохранить в коллекцию") { save() }.buttonStyle(AccentButton()).disabled(status == nil || draft == nil).opacity(status == nil ? 0.4 : 1)
                     .keyboardShortcut("s", modifiers: .command)
             }.padding(.horizontal, 28).padding(.vertical, 18)
-        }.frame(width: 980, height: 740).background(Palette.background).foregroundStyle(Palette.text)
+        }.frame(width: 1180, height: 740).background(Palette.background).foregroundStyle(Palette.text)
             .interactiveDismissDisabled(dirty)
             .onExitCommand(perform: requestClose)
             .task {
