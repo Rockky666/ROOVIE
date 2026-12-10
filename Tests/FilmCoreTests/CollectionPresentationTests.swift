@@ -2,11 +2,9 @@ import XCTest
 @testable import FilmCore
 
 final class CollectionPresentationTests: XCTestCase {
-    func testAnimationSeriesAlwaysBelongToSeriesIncludingAnime() throws {
+    func testAnimationSeriesStayInSeriesExceptAnime() throws {
         for json in [
             #"{"id":1,"type":"animated-series","isSeries":false,"genres":[{"name":"мультфильм"}]}"#,
-            #"{"id":2,"type":"anime","isSeries":true,"genres":[{"name":"аниме"}]}"#,
-            #"{"id":3,"typeNumber":5,"genres":[{"name":"аниме"}]}"#,
             #"{"id":4,"type":"tv-series"}"#,
             #"{"id":5,"typeNumber":2}"#
         ] {
@@ -15,6 +13,26 @@ final class CollectionPresentationTests: XCTestCase {
             XCTAssertTrue(MediaFilter.series.includes(movie))
             XCTAssertFalse(MediaFilter.cartoon.includes(movie))
             XCTAssertFalse(MediaFilter.anime.includes(movie))
+        }
+    }
+    func testAnimeSeriesUseAnimeFilterAndKeepEpisodeTracking() throws {
+        for json in [
+            #"{"id":2,"type":"anime","isSeries":true,"genres":[{"name":"аниме"}]}"#,
+            #"{"id":3,"typeNumber":5,"genres":[{"name":"аниме"}]}"#,
+            #"{"id":4,"tmdbMediaType":"tv","type":"tv-series","genres":[{"name":"Аниме"}]}"#
+        ] {
+            let movie = try JSONDecoder().decode(Movie.self, from: Data(json.utf8))
+            XCTAssertEqual(movie.mediaKind, .anime)
+            XCTAssertTrue(MediaFilter.anime.includes(movie))
+            XCTAssertFalse(MediaFilter.series.includes(movie))
+            XCTAssertTrue(movie.supportsEpisodes)
+            XCTAssertTrue(movie.isEpisodic)
+            var feature = movie; feature.isSeries = false; feature.type = "anime"
+            feature.typeNumber = 4; feature.tmdbMediaType = .movie
+            feature.year = 2020
+            var series = movie; series.year = 2020
+            feature.name = "Same name"; series.name = feature.name
+            XCTAssertFalse(feature.matchesLegacy(series), "Matching must distinguish anime films and anime series")
         }
     }
     func testFeatureAnimationAndLegacyMoviesClassifyWithoutNewMetadata() throws {

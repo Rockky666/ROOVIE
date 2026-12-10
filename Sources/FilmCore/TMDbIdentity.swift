@@ -13,7 +13,7 @@ extension Movie {
     public var publicScore: Double? { tmdbRating }
     public func matchesLegacy(_ other: Movie) -> Bool {
         guard tmdbID == nil || other.tmdbID == nil, let year, year == other.year,
-              (mediaKind == .series) == (other.mediaKind == .series) else { return false }
+              isEpisodic == other.isEpisodic else { return false }
         func names(_ m: Movie) -> Set<String> {
             Set([m.name, m.alternativeName].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }.filter { !$0.isEmpty })
         }

@@ -26,9 +26,9 @@ public enum MediaFilter: String, CaseIterable, Sendable {
 extension Movie {
     public var mediaKind: MediaFilter {
         let value = type?.lowercased()
-        if isSeries == true || ["tv-series", "animated-series", "tv-show"].contains(value ?? "") || [2, 5, 6].contains(typeNumber ?? 0) { return .series }
         let names = Set((genres ?? []).map { $0.name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) })
         if value == "anime" || typeNumber == 4 || names.contains("аниме") { return .anime }
+        if isEpisodic { return .series }
         if value == "cartoon" || typeNumber == 3 || names.contains("мультфильм") { return .cartoon }
         return .movie
     }

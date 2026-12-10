@@ -40,6 +40,11 @@ public struct Season: Identifiable, Equatable, Sendable {
 }
 
 extension Movie {
+    public var isEpisodic: Bool {
+        tmdbMediaType == .tv || isSeries == true ||
+            ["tv-series", "animated-series", "tv-show"].contains(type?.lowercased() ?? "") ||
+            [2, 5, 6].contains(typeNumber ?? 0)
+    }
     public var seasons: [Season] { Season.normalized(seasonsInfo ?? []) }
-    public var supportsEpisodes: Bool { mediaKind == .series || mediaKind == .anime || !seasons.isEmpty }
+    public var supportsEpisodes: Bool { isEpisodic || mediaKind == .anime || !seasons.isEmpty }
 }
