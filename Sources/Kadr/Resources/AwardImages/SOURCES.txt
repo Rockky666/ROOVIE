@@ -1,4 +1,4 @@
-Изображения премий и фестивалей: справочник ПоискКино /v1.5/award. Загружены 2026-12-09.
+Изображения наград. 11 файлов заменены предоставленными PNG из папки «Награды», остальные сохранены из прежнего набора.
 
 sundance: https://st.kp.yandex.net/images/award-sundance-small.jpg
 sanseb: https://st.kp.yandex.net/images/award-sanseb-small.jpg
@@ -8,19 +8,19 @@ miff: https://st.kp.yandex.net/images/award-miff-small.jpg
 venice: https://st.kp.yandex.net/images/award-venice-small.jpg
 berlin: https://st.kp.yandex.net/images/award-berlin-small.jpg
 cannes: https://st.kp.yandex.net/images/award-cannes-small.jpg
-georges: https://st.kp.yandex.net/images/award-georges-small.jpg
-razzie: https://st.kp.yandex.net/images/award-razzie-small.jpg
+georges: supplied image Награды/jorj.png (2026-12-10)
+razzie: supplied image Награды/golden-raspberry.png (2026-12-10)
 mtv_russia: https://st.kp.yandex.net/images/award-mtv_russia-small.jpg
-mtv: https://st.kp.yandex.net/images/award-mtv-small.jpg
+mtv: supplied image Награды/mtv.png (2026-12-10)
 efa: https://st.kp.yandex.net/images/award-efa-small.jpg
 asian: https://st.kp.yandex.net/images/award-asian-small.jpg
-emmy: https://www.televisionacademy.com/build/assets/emmy_statuette_footer-iPcpb2IC.png
-goya: https://st.kp.yandex.net/images/award-goya-small.jpg
-saturn: https://st.kp.yandex.net/images/award-saturn-small.jpg
+emmy: supplied image Награды/emmy.png (2026-12-10)
+goya: supplied image Награды/goya.png (2026-12-10)
+saturn: supplied image Награды/saturn.png (2026-12-10)
 orel: https://st.kp.yandex.net/images/award-orel-small.jpg
 nika: https://st.kp.yandex.net/images/award-nika-small.jpg
-sag: https://st.kp.yandex.net/images/award-sag-small.jpg
-cesar: https://st.kp.yandex.net/images/award-cesar-small.jpg
-bafta: https://st.kp.yandex.net/images/award-bafta-small.jpg
-golden_globes: https://goldenglobes.com/wp-content/uploads/2026/09/84th-Trophy.zip
-oscar: https://st.kp.yandex.net/images/award-oscar-small.jpg
+sag: supplied image Награды/sag.png (2026-12-10)
+cesar: supplied image Награды/sezar.png (2026-12-10)
+bafta: supplied image Награды/british-academy.png (2026-12-10)
+golden_globes: supplied image Награды/golden-globe.png (2026-12-10)
+oscar: supplied image Награды/oscar.png (2026-12-10)
