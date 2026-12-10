@@ -17,11 +17,6 @@ struct TMDbTitle: Decodable {
     struct ExternalIDs: Decodable { let imdb_id: String? }
     struct Video: Decodable { let key: String?; let name: String?; let site: String?; let type: String? }
     struct Videos: Decodable { let results: [Video] }
-    struct Provider: Decodable { let provider_name: String; let logo_path: String? }
-    struct Region: Decodable {
-        let link: String?; let flatrate: [Provider]?; let rent: [Provider]?; let buy: [Provider]?; let free: [Provider]?; let ads: [Provider]?
-    }
-    struct Providers: Decodable { let results: [String: Region] }
     struct Certification: Decodable { let certification: String? }
     struct ReleaseRegion: Decodable { let iso_3166_1: String; let release_dates: [Certification] }
     struct Releases: Decodable { let results: [ReleaseRegion] }
@@ -39,16 +34,14 @@ struct TMDbTitle: Decodable {
     let runtime: Int?; let episode_run_time: [Int]?; let seasons: [Season]?
     let budget: Double?; let revenue: Double?; let tagline: String?
     let imdb_id: String?; let external_ids: ExternalIDs?; let credits: Credits?; let videos: Videos?
-    let providers: Providers?
     enum CodingKeys: String, CodingKey {
         case release_dates, content_ratings, id, media_type, title, name, original_title, original_name, release_date, first_air_date, overview, poster_path, backdrop_path, vote_average, vote_count, original_language, genre_ids, genres, production_countries, runtime, episode_run_time, seasons, budget, revenue, tagline, imdb_id, external_ids, credits, videos
-        case providers = "watch/providers"
     }
     static func image(_ path: String?, size: String) -> String? {
         guard let path, path.hasPrefix("/"), !path.isEmpty else { return nil }
         return "https://image.tmdb.org/t/p/\(size)\(path)"
     }
-    func movie(as kind: TMDbMediaType? = nil, region: String = "RU") -> Movie? {
+    func movie(as kind: TMDbMediaType? = nil) -> Movie? {
         guard id > 0, id < 1_000_000_000, let kind = kind ?? TMDbMediaType(rawValue: media_type ?? "") else { return nil }
         var movie = Movie(id: Movie.tmdbLocalID(id, type: kind), name: title ?? name, year: Int((release_date ?? first_air_date ?? "").prefix(4)))
         movie.tmdbID = id; movie.tmdbMediaType = kind
@@ -81,10 +74,6 @@ struct TMDbTitle: Decodable {
             guard let key = v.key, key.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }) else { return nil }
             return MovieTrailer(url: "https://www.youtube.com/watch?v=\(key)", name: v.name, site: v.site)
         })
-        if let available = providers?.results[region], let link = available.link {
-            let all = (available.flatrate ?? []) + (available.rent ?? []) + (available.buy ?? []) + (available.free ?? []) + (available.ads ?? [])
-            movie.watchability = Watchability(items: all.map { WatchPlatform(name: $0.provider_name, url: link, logo: ImageLinks(url: Self.image($0.logo_path, size: "w92"))) })
-        }
         return movie
     }
 }

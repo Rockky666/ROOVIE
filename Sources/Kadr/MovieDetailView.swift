@@ -43,6 +43,9 @@ struct MovieDetailView: View {
                             }
                             MovieInformationView(movie: film)
                             if loadingDetails { HStack(spacing: 8) { DotSpinner(size: 16); Text("Загружаем детали…").font(.system(size: 11)).foregroundStyle(Palette.muted) } }
+                            if let message = model.supplementErrors[movie.id] {
+                                Text("Оценки и площадки ПоискКино не обновились. " + message).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                            }
                             if let detailsError { Text("Подробности недоступны: \(detailsError)").font(.system(size: 11)).foregroundStyle(Palette.muted) }
                             if let url = film.tmdbURL {
                                 Link(destination: url) { Label("Открыть на TMDb", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
@@ -79,7 +82,7 @@ struct MovieDetailView: View {
                 await refreshDetails()
             }
             .sheet(isPresented: $showPlatforms) {
-                WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil) {
+                WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil || model.supplementErrors[movie.id] != nil) {
                     Task { await refreshDetails() }
                 }.preferredColorScheme(.dark)
             }

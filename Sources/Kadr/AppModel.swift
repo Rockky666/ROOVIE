@@ -4,8 +4,9 @@ import Security
 import UniformTypeIdentifiers
 
 enum Keychain {
+    static let poiskService = "dev.kadr.poiskkino"
     private static let service = "dev.roovie.tmdb"
-    static func read() -> String {
+    static func read(service: String = service) -> String {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service, kSecAttrAccount as String: "api-key",
             kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
@@ -14,7 +15,7 @@ enum Keychain {
               let data = result as? Data else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
-    static func save(_ value: String) throws {
+    static func save(_ value: String, service: String = service) throws {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service, kSecAttrAccount as String: "api-key"]
         let data = Data(value.trimmingCharacters(in: .whitespacesAndNewlines).utf8)
@@ -54,6 +55,8 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published var mediaFilter: MediaFilter { didSet { preferences.set(mediaFilter.rawValue, forKey: "collectionMediaFilter") } }
     @Published private(set) var coverWidth: Double
     @Published var key: String
+    @Published var poiskKey: String
+    @Published var supplementErrors: [Int: String] = [:]
     @Published private(set) var customMarathons = MarathonDocument()
     @Published private(set) var franchiseMarathons: [MovieMarathon] = []
     @Published var marathonDraft: MovieMarathon?
@@ -63,6 +66,7 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published private(set) var pages = 1
     private var searchTask: Task<Void, Never>?
     private let api = MovieAPI()
+    private let poiskAPI = PoiskKinoAPI()
     let repository: LibraryRepository
     private let preferences: UserDefaults
     private var canWrite = true
@@ -76,6 +80,7 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         mediaFilter = MediaFilter(rawValue: preferences.string(forKey: "collectionMediaFilter") ?? "") ?? .all
         coverWidth = PosterSizing.clamped(preferences.object(forKey: "posterWidth") as? Double ?? PosterSizing.standard)
         key = apiKey ?? Keychain.read()
+        poiskKey = Keychain.read(service: Keychain.poiskService)
         do { document = try repository.load() }
         catch {
             canWrite = false
@@ -208,7 +213,21 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         if !hasQuery { searching = false }
     }
     func details(for movie: Movie) async throws -> Movie {
-        try await api.details(for: movie, key: key)
+        let previous = entry(for: movie.id)?.movie ?? movie
+        var result = try await api.details(for: movie, key: key)
+        result.poiskkinoID = previous.poiskkinoID
+        if previous.poiskkinoUpdatedAt != nil || previous.tmdbID == nil {
+            result.rating = previous.rating; result.votes = previous.votes; result.watchability = previous.watchability
+            result.poiskkinoUpdatedAt = previous.poiskkinoUpdatedAt
+        }
+        do {
+            result = try await poiskAPI.enrich(result, key: poiskKey)
+            supplementErrors[movie.id] = nil
+        } catch {
+            if let cached = await poiskAPI.cached(for: result) { result = cached.applying(to: result) }
+            if !Task.isCancelled { supplementErrors[movie.id] = error.localizedDescription }
+        }
+        return result
     }
     private func linked(_ movies: [Movie]) -> [Movie] {
         let pool = Array(Dictionary((entries.map(\.movie) + franchiseMarathons.flatMap(\.movies) + customMarathons.marathons.flatMap(\.movies)).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values)
@@ -244,8 +263,10 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         do { try repository.save(next); document = next; return true }
         catch { self.error = "Не удалось сохранить коллекцию: \(error.localizedDescription)"; return false }
     }
-    func saveSettings(key value: String) -> Bool {
+    func saveSettings(key value: String, poiskKey poiskValue: String) -> Bool {
         do {
+            try Keychain.save(poiskValue, service: Keychain.poiskService)
+            poiskKey = poiskValue.trimmingCharacters(in: .whitespacesAndNewlines)
             try Keychain.save(value); key = value.trimmingCharacters(in: .whitespacesAndNewlines)
             searchTask?.cancel(); didLoadDiscover = false
             Task { await loadDiscover(force: true); if hasQuery { queryChanged() } }

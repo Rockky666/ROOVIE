@@ -16,6 +16,8 @@ struct MovieRatingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
                 HStack(spacing: 8) {
+                    if let kp = movie.rating?.kp, kp > 0 { PublicScore(brand: "kinopoisk", score: kp) }
+                    if let imdb = movie.rating?.imdb, imdb > 0 { PublicScore(brand: "imdb", score: imdb).padding(.leading, 10) }
                     if let rating = movie.tmdbRating, rating > 0 {
                         PublicScore(brand: "tmdb", score: rating)
                     }
@@ -34,10 +36,10 @@ private struct PublicScore: View {
     let score: Double
     var body: some View {
         HStack(spacing: 7) {
-            BrandLogo(name: "tmdb").frame(width: 60, height: 22)
+            BrandLogo(name: brand).frame(width: brand == "tmdb" ? 60 : brand == "imdb" ? 44 : 26, height: brand == "kinopoisk" ? 26 : 22)
             Text(score.ratingText).font(.system(size: 14, weight: .semibold)).monospacedDigit()
         }.accessibilityElement(children: .ignore)
-            .accessibilityLabel("TMDb \(score.ratingText)")
+            .accessibilityLabel("\(brand == "kinopoisk" ? "Кинопоиск" : brand == "imdb" ? "IMDb" : "TMDb") \(score.ratingText)")
     }
 }
 
@@ -114,7 +116,7 @@ struct WatchPlatformsView: View {
                     Button("Повторить", action: retry).buttonStyle(.plain).foregroundStyle(Palette.accent)
                 }.font(.system(size: 12))
             }
-            Text("Площадки для России · TMDb / JustWatch. Ссылки площадок открывают страницу доступности TMDb. KinoPub открывает поиск в браузере.")
+            Text("Площадки и ссылки — ПоискКино. Доступность зависит от региона и подписки. KinoPub открывает поиск в браузере.")
                 .font(.system(size: 11)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }.padding(24).frame(width: 412).background(Palette.background).foregroundStyle(Palette.text)
     }

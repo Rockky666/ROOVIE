@@ -35,7 +35,7 @@ public actor MovieAPI {
             match = first
         }
         guard let id = match.tmdbID, id > 0, let kind = match.tmdbMediaType else { throw APIError.malformed }
-        let data: TMDbTitle = try await request("\(kind.rawValue)/\(id)", items: [.init(name: "append_to_response", value: "credits,external_ids,videos,watch/providers," + (kind == .movie ? "release_dates" : "content_ratings"))], key: key)
+        let data: TMDbTitle = try await request("\(kind.rawValue)/\(id)", items: [.init(name: "append_to_response", value: "credits,external_ids,videos," + (kind == .movie ? "release_dates" : "content_ratings"))], key: key)
         guard var movie = data.movie(as: kind), movie.tmdbID == id else { throw APIError.malformed }
         movie.id = source.id
         movie.awards = source.awards; movie.awardsSnapshot = source.awardsSnapshot

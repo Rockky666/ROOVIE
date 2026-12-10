@@ -2,6 +2,8 @@ import Foundation
 
 public struct Movie: Codable, Identifiable, Equatable, Sendable {
     public var id: Int
+    public var poiskkinoID: Int?
+    public var poiskkinoUpdatedAt: Date?
     public var tmdbID: Int?
     public var tmdbMediaType: TMDbMediaType?
     public var tmdbRating: Double?

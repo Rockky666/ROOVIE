@@ -28,9 +28,8 @@ final class TMDbTests: XCTestCase {
         XCTAssertEqual(result.ageRating, 18)
         XCTAssertNil(result.rating, "TMDb score cannot be labelled IMDb or KP")
         XCTAssertEqual(result.imdbID, "tt12345")
-        XCTAssertEqual(result.watchPlatforms.count, 2)
-        XCTAssertEqual(Set(result.watchPlatforms.map(\.id)).count, 2)
-        XCTAssertTrue(result.watchPlatforms.allSatisfy { $0.destinationURL?.host == "www.themoviedb.org" })
+        XCTAssertTrue(result.watchPlatforms.isEmpty)
+        XCTAssertNil(result.watchability, "Platforms are supplied by PoiskKino")
         XCTAssertEqual(result.persons?.first?.displayName, "Actor")
     }
     func testLegacyResolutionPreservesLibraryAndMarathonIDs() async throws {
@@ -105,6 +104,7 @@ private final class TMDbProtocol: URLProtocol {
             body = #"{"results":[{"id":42,"media_type":"movie","title":"Exact","release_date":"2014-01-01","poster_path":"/poster.jpg"},{"id":42,"media_type":"tv","name":"Show","first_air_date":"2014-01-01"},{"id":42,"media_type":"person","name":"Person"}],"total_pages":3,"total_results":3}"#
         } else {
             XCTAssertTrue(["/3/tv/42", "/3/movie/42"].contains(url.path))
+            XCTAssertFalse(query.first { $0.name == "append_to_response" }?.value?.contains("watch/providers") ?? false)
             body = #"{"id":42,"name":"Show","title":"Exact","first_air_date":"2014-01-01","vote_average":8.5,"content_ratings":{"results":[{"iso_3166_1":"RU","rating":"18+"}]},"seasons":[{"season_number":0,"episode_count":2},{"season_number":1,"episode_count":12},{"season_number":2,"episode_count":8}],"external_ids":{"imdb_id":"tt12345"},"credits":{"cast":[{"id":1,"name":"Actor"}]},"watch/providers":{"results":{"RU":{"link":"https://www.themoviedb.org/tv/42/watch?locale=RU","flatrate":[{"provider_name":"A","logo_path":"/a.jpg"},{"provider_name":"B"}],"buy":[{"provider_name":"A"}]}}}}"#
         }
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
