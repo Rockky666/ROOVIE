@@ -9,7 +9,7 @@ public enum APIError: LocalizedError {
         case .limit: return "Лимит запросов TMDb исчерпан. Попробуйте позже."
         case .server(let code): return "TMDb временно недоступен (\(code))."
         case .malformed: return "Не удалось прочитать ответ TMDb."
-        case .ambiguousMatch: return "Не удалось однозначно сопоставить сохранённую карточку с TMDb. Сохранённые данные доступны без обновления."
+        case .ambiguousMatch: return "Не удалось однозначно сопоставить сохранённую карточку с TMDb."
         }
     }
 }

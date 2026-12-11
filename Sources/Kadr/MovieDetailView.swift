@@ -14,7 +14,7 @@ struct MovieDetailView: View {
     @State private var showDiscard = false
     @State private var showDelete = false
     @State private var detailsError: String?
-    @State private var loadingDetails = false
+    @State private var loadingDetails = true
     @State private var awards: MovieAwardsSnapshot?
     private var film: Movie { fullMovie ?? movie }
     var body: some View {
@@ -25,7 +25,21 @@ struct MovieDetailView: View {
                 Button(action: requestClose) { Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).frame(width: 28, height: 28).background(Palette.elevated, in: Circle()) }.buttonStyle(.plain).help("Закрыть")
             }.padding(.horizontal, 28).padding(.vertical, 18)
             Rectangle().fill(Palette.line).frame(height: 1)
-            if let draft {
+            if loadingDetails {
+                VStack(spacing: 16) {
+                    DotSpinner(size: 38)
+                    Text("Загружаем данные TMDb и ПоискКино…")
+                        .font(.system(size: 13)).foregroundStyle(Palette.muted)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let detailsError {
+                VStack(spacing: 16) {
+                    Image(systemName: "exclamationmark.triangle").font(.system(size: 32)).foregroundStyle(Palette.accent)
+                    Text("Не удалось загрузить карточку").font(.system(size: 20, weight: .semibold))
+                    Text(detailsError).font(.system(size: 13)).foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.center).lineSpacing(4).frame(maxWidth: 480)
+                    Button("Повторить") { Task { await refreshDetails() } }.buttonStyle(AccentButton())
+                }.padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let draft, fullMovie != nil {
                 HStack(alignment: .top, spacing: 0) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
@@ -42,11 +56,6 @@ struct MovieDetailView: View {
                                 Text("Сохранённые награды. TMDb не предоставляет обновления этого раздела.").font(.system(size: 10)).foregroundStyle(Palette.muted)
                             }
                             MovieInformationView(movie: film)
-                            if loadingDetails { HStack(spacing: 8) { DotSpinner(size: 16); Text("Загружаем детали…").font(.system(size: 11)).foregroundStyle(Palette.muted) } }
-                            if let message = model.supplementErrors[movie.id] {
-                                Text("Оценки и площадки ПоискКино не обновились. " + message).font(.system(size: 11)).foregroundStyle(Palette.muted)
-                            }
-                            if let detailsError { Text("Подробности недоступны: \(detailsError)").font(.system(size: 11)).foregroundStyle(Palette.muted) }
                             if let url = film.tmdbURL {
                                 Link(destination: url) { Label("Открыть на TMDb", systemImage: "arrow.up.right").font(.system(size: 11)) }.foregroundStyle(Palette.muted)
                             }
@@ -63,7 +72,7 @@ struct MovieDetailView: View {
                 } else { Text("Сохраните фильм, чтобы он появился в коллекции").font(.system(size: 11)).foregroundStyle(Palette.muted) }
                 Spacer()
                 Button("Отмена", action: requestClose).buttonStyle(AccentButton(secondary: true))
-                Button("Сохранить в коллекцию") { save() }.buttonStyle(AccentButton()).disabled(status == nil || draft == nil).opacity(status == nil ? 0.4 : 1)
+                Button("Сохранить в коллекцию") { save() }.buttonStyle(AccentButton()).disabled(status == nil || draft == nil || loadingDetails || detailsError != nil || fullMovie == nil).opacity(status == nil || loadingDetails || detailsError != nil ? 0.4 : 1)
                     .keyboardShortcut("s", modifiers: .command)
             }.padding(.horizontal, 28).padding(.vertical, 18)
         }.frame(width: 1180, height: 740).background(Palette.background).foregroundStyle(Palette.text)
@@ -75,14 +84,13 @@ struct MovieDetailView: View {
                 if entry == nil { initial.watchedAt = nil }
                 draft = initial
                 status = entry?.status
-                if let cached = entry?.movie { fullMovie = cached }
                 awards = entry?.movie.awardsSnapshot
                 if awards?.movieID != movie.id { awards = nil }
                 if awards == nil { awards = MovieAwardsSnapshot.cached(movieID: movie.id) }
                 await refreshDetails()
             }
             .sheet(isPresented: $showPlatforms) {
-                WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil || model.supplementErrors[movie.id] != nil) {
+                WatchPlatformsView(movie: film, isLoading: loadingDetails, loadFailed: detailsError != nil) {
                     Task { await refreshDetails() }
                 }.preferredColorScheme(.dark)
             }
@@ -202,6 +210,8 @@ struct MovieDetailView: View {
     private func refreshDetails() async {
         loadingDetails = true
         detailsError = nil
+        showPlatforms = false
+        defer { loadingDetails = false }
         do {
             var updated = try await model.details(for: movie)
             try Task.checkCancellation()
@@ -213,11 +223,10 @@ struct MovieDetailView: View {
         } catch {
             if !Task.isCancelled { detailsError = AppModel.message(error) }
         }
-        loadingDetails = false
     }
     private func requestClose() { if dirty { showDiscard = true } else { dismiss() } }
     private func save() {
-        guard var entry = draft, let status else { return }
+        guard !loadingDetails, detailsError == nil, fullMovie != nil, var entry = draft, let status else { return }
         entry.movie = film; entry.movie.awardsSnapshot = awards; entry.status = status
         if model.save(entry) { model.notice = "«\(film.title)» сохранён в коллекции"; dirty = false; dismiss() }
     }

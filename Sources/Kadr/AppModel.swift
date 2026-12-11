@@ -56,7 +56,6 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published private(set) var coverWidth: Double
     @Published var key: String
     @Published var poiskKey: String
-    @Published var supplementErrors: [Int: String] = [:]
     @Published private(set) var customMarathons = MarathonDocument()
     @Published private(set) var franchiseMarathons: [MovieMarathon] = []
     @Published var marathonDraft: MovieMarathon?
@@ -66,7 +65,7 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
     @Published private(set) var pages = 1
     private var searchTask: Task<Void, Never>?
     private let api = MovieAPI()
-    private let poiskAPI = PoiskKinoAPI()
+    private let detailsAPI = MovieDetailsAPI()
     let repository: LibraryRepository
     private let preferences: UserDefaults
     private var canWrite = true
@@ -213,21 +212,9 @@ enum LibrarySort: String, CaseIterable { case newest = "Недавно доба�
         if !hasQuery { searching = false }
     }
     func details(for movie: Movie) async throws -> Movie {
-        let previous = entry(for: movie.id)?.movie ?? movie
-        var result = try await api.details(for: movie, key: key)
-        result.poiskkinoID = previous.poiskkinoID
-        if previous.poiskkinoUpdatedAt != nil || previous.tmdbID == nil {
-            result.rating = previous.rating; result.votes = previous.votes; result.watchability = previous.watchability
-            result.poiskkinoUpdatedAt = previous.poiskkinoUpdatedAt
-        }
-        do {
-            result = try await poiskAPI.enrich(result, key: poiskKey)
-            supplementErrors[movie.id] = nil
-        } catch {
-            if let cached = await poiskAPI.cached(for: result) { result = cached.applying(to: result) }
-            if !Task.isCancelled { supplementErrors[movie.id] = error.localizedDescription }
-        }
-        return result
+        var source = movie
+        source.poiskkinoID = entry(for: movie.id)?.movie.poiskkinoID ?? movie.poiskkinoID
+        return try await detailsAPI.details(for: source, tmdbKey: key, poiskKinoKey: poiskKey)
     }
     private func linked(_ movies: [Movie]) -> [Movie] {
         let pool = Array(Dictionary((entries.map(\.movie) + franchiseMarathons.flatMap(\.movies) + customMarathons.marathons.flatMap(\.movies)).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values)
